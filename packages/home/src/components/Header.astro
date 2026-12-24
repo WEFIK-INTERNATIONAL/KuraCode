@@ -33,6 +33,7 @@ const here = Astro.url.pathname.replace(/\.html$/, "");
     box-shadow: 0 1px 0 #05140d14, 0 14px 34px -18px #05140d66; view-transition-name: top;
   }
   .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.12rem; font-weight: 760; font-stretch: 112%; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
+  .brand :global(svg) { flex: none; }
   .links { display: flex; gap: 0.1rem; margin-left: auto; margin-right: 0.7rem; }
   .links a { padding: 0.55rem 0.8rem; border-radius: 9px; font-size: 0.99rem; font-weight: 540; text-decoration: none; white-space: nowrap; }
   .links a:is(:hover, [aria-current]) { background: var(--mist); }
@@ -55,4 +56,5 @@ const here = Astro.url.pathname.replace(/\.html$/, "");
     .top { padding-left: 0.8rem; }
     .top .btn-ink { margin-left: auto; }
   }
+  @media (max-width: 359px) { .brand span { display: none; } }
 </style>
