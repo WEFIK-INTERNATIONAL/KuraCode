@@ -76,6 +76,7 @@ function zipSourceCode(outPath) {
   execFileSync("git", ["archive", "--format=zip", "-o", outPath, "HEAD"], {
     cwd: root,
     stdio: "pipe",
+    env: { ...process.env, TZ: "UTC" }, // git writes local time into it, and the same code should give the same file everywhere
   });
   return fs.statSync(outPath).size;
 }
