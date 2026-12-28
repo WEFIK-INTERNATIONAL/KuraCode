@@ -130,6 +130,36 @@ test("the home page is readable while its parts move, too", async ({ page }) => 
   expect(await barriers(page)).toEqual([]);
 });
 
+for (const [width, height] of [[360, 640], [360, 800], [768, 1024]]) {
+  test(`the steps of saving and their picture go together at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const panel = page.locator("#steps .panel");
+    const listTop = () => page.locator("#steps ol").evaluate((list) => Math.round(list.getBoundingClientRect().top + scrollY));
+    const before = await listTop();
+    for (let step = 0; step < 4; step++) {
+      // Where this step has just begun.
+      await page.locator("#steps li").nth(step).evaluate((li) => scrollTo(0, li.getBoundingClientRect().top + scrollY - innerHeight * 0.68 + 30));
+      await expect(panel).toHaveAttribute("data-panel", String(step));
+      await panel.evaluate((p) => Promise.all(p.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
+      const seen = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(`#steps ${s}`)!.getBoundingClientRect();
+        return { picture: Math.max(box(".panel").bottom, box(".tail").bottom), from: box("li.on h3").top, to: box("li.on p").bottom };
+      });
+      expect(seen.from, `the text of step ${step} is under the picture`).toBeGreaterThan(seen.picture);
+      expect(seen.to, `the text of step ${step} is below the screen`).toBeLessThanOrEqual(height);
+      if (step) continue;
+      const covered = await page.evaluate(() => {
+        const button = document.querySelector("#steps .press")!.getBoundingClientRect();
+        const under = (r: DOMRect) => r.width > 0 && r.right > button.left && r.left < button.right && r.bottom - 4 > button.top && r.top + 4 < button.bottom;
+        return [...document.querySelectorAll("#steps .line")].filter((line) => { const text = document.createRange(); text.selectNodeContents(line); return [...text.getClientRects()].some(under); }).map((line) => line.textContent);
+      });
+      expect(covered, "code under the Save button").toEqual([]);
+    }
+    expect(await listTop(), "the list was pushed down").toBe(before);
+  });
+}
+
 test("the download button serves the real extension zip", async ({ page, request }) => {
   await page.goto("/download");
   const link = page.getByRole("link", { name: /download for chrome/i }).first();

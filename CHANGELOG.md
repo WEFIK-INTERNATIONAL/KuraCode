@@ -4,6 +4,15 @@ All notable changes to KuraCode will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The home page on phones and tablets: the picture under "What Save does" pushed the text down as it opened, so the last
+  step was shown before its text was on the screen. It now opens over what has been read. On short screens the text has
+  more room, and the Save button covers no code.
+- The source file of a release is the same on every machine. It carried the local time zone.
+
 ## [0.11.1] - 2026-12-28
 
 ### Removed
