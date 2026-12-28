@@ -321,7 +321,7 @@ function Join({ code: initial = "", close }: { code?: string; close: () => void 
   const code = INVITE_PATTERN.exec(text.trim())?.[1] ?? null;
   const { data, error } = useRemote<{ workspaceName: string; inviterName: string; role: Role }>(code ? `/api/invites/${code}` : null);
   const [busy, setBusy] = useState(false);
-  if (!state.account) return <NeedsAccount title="Join a workspace" text="Sign in first, so your teammates can see who joined. Then open the invite link again." close={close} />;
+  if (!state.account) return <NeedsAccount title="Join a workspace" text={`Sign in first, so your teammates can see who joined. ${initial ? "Then you come back to this invitation." : "Then open the invite link."}`} close={close} />;
   const join = async () => {
     setBusy(true);
     await attempt(async () => {

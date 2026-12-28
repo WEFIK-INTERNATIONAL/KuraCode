@@ -133,8 +133,8 @@ test("the extension signs in with a code and both sides stay in step", async ({ 
   }
 });
 
-test("a team: invite, join, edit together, change roles, leave", async ({ web, someone }) => {
-  const [owner, guest] = [await web(someone("ana")), await web(someone("bilal"))];
+/** Makes the workspace "Platform team" with one snippet in it and returns a link that invites to it. */
+async function teamOf(owner: Page): Promise<string> {
   await owner.getByRole("button", { name: /^Workspace:/ }).click();
   await owner.getByRole("menuitem", { name: "New workspace" }).click();
   await owner.getByLabel("Name").fill("Platform team");
@@ -145,8 +145,25 @@ test("a team: invite, join, edit together, change roles, leave", async ({ web, s
   await owner.getByRole("dialog").getByRole("button", { name: /Create|Invite/ }).last().click();
   const link = owner.getByRole("dialog").locator("input[readonly]").first();
   await expect(link).toHaveValue(/\/join\/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  return link.inputValue();
+}
 
-  await guest.goto(await link.inputValue());
+test("somebody without an account follows an invitation, signs in and joins", async ({ web, someone }) => {
+  const [owner, guest] = [await web(someone("ana")), await web(null)];
+  await guest.goto(await teamOf(owner));
+  await expect(guest.getByText("Then you come back to this invitation.")).toBeVisible();
+  const { access_token, refresh_token } = stack.supabase.signIn(someone("carla"), "carla");
+  await guest.route(`${URLS.supabase}/auth/v1/authorize**`, (route) => route.fulfill({ status: 302, headers: { Location: `${URLS.web}/auth/callback#access_token=${access_token}&refresh_token=${refresh_token}&expires_in=3600&token_type=bearer` } }));
+  await guest.getByRole("button", { name: "Continue with GitHub" }).click();
+  await expect(guest.getByText(/invited you to/)).toContainText("Platform team");
+  await guest.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(guest.getByRole("button", { name: "Workspace: Platform team" })).toBeVisible();
+  await expect(row(guest, "How we deploy")).toBeVisible();
+});
+
+test("a team: invite, join, edit together, change roles, leave", async ({ web, someone }) => {
+  const [owner, guest] = [await web(someone("ana")), await web(someone("bilal"))];
+  await guest.goto(await teamOf(owner));
   await expect(guest.getByText(/invited you to/)).toContainText("Platform team");
   await guest.getByRole("button", { name: "Join", exact: true }).click();
   await expect(guest.getByRole("button", { name: "Workspace: Platform team" })).toBeVisible();
