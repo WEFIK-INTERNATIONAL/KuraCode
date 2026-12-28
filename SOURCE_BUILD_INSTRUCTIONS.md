@@ -9,10 +9,10 @@
 To reproduce the exact built extension artifacts (`packages/extension/.output/firefox-mv3/` and `release/kuracode-firefox-<version>.zip`), ensure your environment matches:
 
 - **Operating System:** Linux (Ubuntu 22.04 / 24.04 LTS, kernel 6.x/7.x), macOS (14 Sonoma / 15 Sequoia), or Windows 11 (WSL2 / PowerShell)
-- **Node.js:** `v22.x` or `v24.x` (any modern LTS `>=20.10.0`)
+- **Node.js:** `v22.x` or `v24.x`
 - **Package Manager:** `pnpm` version `12.16.1`
 - **Path Requirement:** Run from a workspace path without spaces (e.g., `/tmp/kuracode-build` or `~/builds/kuracode`)
-- **Credentials & API Keys:** **Zero API keys, secrets, or environment variables are required.** The application is offline-first. All service adapters default to offline local fallbacks with zero external network access.
+- **Credentials & API Keys:** **Zero API keys, secrets, or environment variables are required.** The build needs the network only for `pnpm install`. The finished extension works without an account and without a network. It talks to `https://kuracode.wefik.world` when somebody signs in, and from then on to sync.
 
 ---
 
