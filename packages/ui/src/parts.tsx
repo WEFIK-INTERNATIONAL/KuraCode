@@ -20,7 +20,7 @@ export class Safe extends Component<{ children: ReactNode }, { broken: boolean }
   override render() {
     if (!this.state.broken) return this.props.children;
     return (
-      <main className="kura k-safe">
+      <main className="kura k-safe" data-theme="system">
         <h1>KuraCode can't show this right now</h1>
         <p>Your snippets are still stored in this browser. Load the page again. If that doesn't help, write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>, and don't clear your browser's data until then.</p>
         <Button variant="primary" onClick={() => location.reload()}>Load again</Button>
