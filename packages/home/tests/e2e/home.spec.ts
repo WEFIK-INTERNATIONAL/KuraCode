@@ -8,6 +8,8 @@ const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
 ];
 const PAGES = ["/", "/download", "/compare", "/docs", "/changelog", "/privacy", "/terms", "/permissions", "/security", "/pricing", "/support", "/about", "/demo", "/asset-library"];
+/** What keeps somebody out: every rule of axe, not only the grave ones. */
+const barriers = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 
 async function noHorizontalOverflow(page: Page) {
   const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
@@ -112,16 +114,21 @@ for (const path of [...PAGES, "/app"]) {
 }
 
 for (const path of PAGES) {
-  test(`${path} has no serious accessibility problems`, async ({ browser }) => {
+  test(`${path} has no accessibility problems`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(path);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    expect(await barriers(page)).toEqual([]);
     await context.close();
   });
 }
+
+test("the home page is readable while its parts move, too", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#steps li").nth(2).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700); // the steps fade in 450 ms
+  expect(await barriers(page)).toEqual([]);
+});
 
 test("the download button serves the real extension zip", async ({ page, request }) => {
   await page.goto("/download");

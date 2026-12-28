@@ -283,7 +283,9 @@ if (lenis) {
     };
     gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: () => `+=${innerHeight * 0.54}`, scrub: 0.4, invalidateOnRefresh: true, onRefreshInit: measure, onRefresh: draw } })
       .to(state, { p: 1, ease: "power2.in", duration: 1, onUpdate: draw })
-      .to($(".text", hero), { yPercent: -14, autoAlpha: 0, ease: "none", duration: 0.5 }, 0.1)
+      .to($(".text", hero), { yPercent: -14, opacity: 0, ease: "none", duration: 0.5 }, 0.1)
+      // Nobody lands on a button that can't be seen. The heading stays: screen readers find their way by it.
+      .set($(".acts", hero), { visibility: "hidden" }, 0.6)
       .to(".b-code", { opacity: 0, duration: 0.25 }, 0.2);
     measure();
     draw();

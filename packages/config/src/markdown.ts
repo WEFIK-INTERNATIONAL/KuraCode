@@ -26,6 +26,8 @@ export function renderMarkdown(source: string): string {
   const lines = source.replace(/\r/g, "").split("\n");
   const out: string[] = [];
   let i = 0;
+  let title = "";
+  let tables = 0;
   /** Lines from here on that belong together, each cut to what follows `mark`. Indented lines continue the one before. */
   const items = (mark: RegExp): string[] => {
     const list: string[] = [];
@@ -42,7 +44,8 @@ export function renderMarkdown(source: string): string {
     const fence = /^```(\w*)/.exec(line);
     if (!line.trim() || /^-{3,}$/.test(line)) i++;
     else if (heading) {
-      out.push(`<h${heading[1].length} id="${idOf(heading[2])}">${inline(heading[2])}</h${heading[1].length}>`);
+      title = inline(heading[2]);
+      out.push(`<h${heading[1].length} id="${idOf(heading[2])}">${title}</h${heading[1].length}>`);
       i++;
     } else if (fence) {
       const from = ++i;
@@ -54,8 +57,8 @@ export function renderMarkdown(source: string): string {
       const rows: string[] = [];
       while (lines[i]?.startsWith("|")) rows.push(lines[i++]);
       const [head, , ...body] = rows.map(cells);
-      const row = (r: string[], tag: string) => `<tr>${r.map((c, n) => (tag === "td" && n === 0 ? `<th scope="row">${inline(c)}</th>` : `<${tag}${tag === "th" ? ' scope="col"' : ""}>${inline(c)}</${tag}>`)).join("")}</tr>`;
-      out.push(`<div class="doc-table" tabindex="0" role="region" aria-label="Table"><table><thead>${row(head, "th")}</thead><tbody>${body.map((r) => row(r, "td")).join("")}</tbody></table></div>`);
+      const row = (r: string[], tag: string) => `<tr>${r.map((c, n) => (tag === "td" && n === 0 ? `<th scope="row">${inline(c)}</th>` : tag === "th" && c ? `<th scope="col">${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join("")}</tr>`;
+      out.push(`<div class="doc-table" tabindex="0" role="region" aria-label="Table ${++tables}: ${title.replace(/<[^>]+>/g, "")}"><table><thead>${row(head, "th")}</thead><tbody>${body.map((r) => row(r, "td")).join("")}</tbody></table></div>`);
     } else {
       const from = i;
       while (i < lines.length && lines[i].trim() && !/^(?:#{1,4} |```|[-*] |\d+\. |\|)/.test(lines[i])) i++;

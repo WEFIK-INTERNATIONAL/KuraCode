@@ -10,10 +10,16 @@ describe("the repository's documents as pages", () => {
         "<p>One two <strong>three</strong>.</p>",
         '<ul><li>x y</li><li><a href="/docs">z</a></li></ul>',
         "<ol><li>a</li><li>b</li></ol>",
-        '<div class="doc-table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">h</th><th scope="col">i</th></tr></thead><tbody><tr><th scope="row">j</th><td></td></tr></tbody></table></div>',
+        '<div class="doc-table" tabindex="0" role="region" aria-label="Table 1: A b c"><table><thead><tr><th scope="col">h</th><th scope="col">i</th></tr></thead><tbody><tr><th scope="row">j</th><td></td></tr></tbody></table></div>',
       ].join("\n")
     );
     expect(renderMarkdown("## [0.9.1] - 2026\n\n```js\nif (a < b) x()\n```")).toMatch(/^<h2 id="0-9-1-2026">0\.9\.1 - 2026<\/h2>\n<pre class="doc-code"><code class="language-js"><span class="t-keyword">if<\/span> \(a &lt; b\)|^<h2 id="0-9-1-2026">0\.9\.1 - 2026<\/h2>\n<pre/);
+  });
+
+  it("tells tables apart, and leaves an empty corner without a heading", () => {
+    const html = renderMarkdown('## Free and "Pro"\n\n| | Free |\n| :-- | :-- |\n| a | b |\n\n| c | d |\n| :-- | :-- |\n| e | f |\n');
+    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["Table 1: Free and &quot;Pro&quot;", "Table 2: Free and &quot;Pro&quot;"]);
+    expect(html).toContain('<thead><tr><td></td><th scope="col">Free</th></tr></thead>');
   });
 
   it("keeps angle brackets and code as text", () => {

@@ -357,8 +357,9 @@ export function LibraryApp({ host, initialAction }: { host: LibraryHost; initial
   function SortMenu() {
     const { sort } = state.prefs;
     const set = (value: typeof sort) => () => host.setPrefs({ sort: value });
+    const now = { recent: "Newest", oldest: "Oldest", title: "Title" }[sort];
     return (
-      <Menu label="Sort" align="end" button={<><Icon name="sort" size={14} />{{ recent: "Newest", oldest: "Oldest", title: "Title" }[sort]}</>}
+      <Menu label={`Sort: ${now}`} align="end" button={<><Icon name="sort" size={14} />{now}</>}
         items={[{ label: "Newest first", checked: sort === "recent", onSelect: set("recent") }, { label: "Oldest first", checked: sort === "oldest", onSelect: set("oldest") }, { label: "Title", checked: sort === "title", onSelect: set("title") }]} />
     );
   }
