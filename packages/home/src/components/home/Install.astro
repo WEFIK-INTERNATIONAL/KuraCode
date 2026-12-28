@@ -1,14 +1,13 @@
 ---
-/** Three steps for the visitor's own browser (scripts/home.ts picks it), and what the last larger version brought. */
+/** Three steps for the visitor's own browser (scripts/home.ts picks it), and what is new. */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderMarkdown } from "@kuracode/config/markdown";
 import { APP_URL, DOWNLOADS } from "../../lib/site.ts";
 
-const points = (version: string) => version.split(/^- /m).slice(1, 4).map((t) => renderMarkdown(t.split(/\n(?:\n|#|- )/)[0].replace(/\s*\n\s*/g, " ")).replace(/^<p>|<\/p>\s*$/g, ""));
-// The newest version with three points or more. A small one that only repairs things is left to the changelog.
-const news = readFileSync(resolve(process.cwd(), "../../docs/WHATS_NEW.md"), "utf8").split(/^## /m).slice(1).find((version) => points(version).length === 3)!;
-const items = points(news);
+// The newest version with a part called "New". One that only repairs things is left to the changelog.
+const news = readFileSync(resolve(process.cwd(), "../../docs/WHATS_NEW.md"), "utf8").split(/^## /m).find((version) => /^### New$/m.test(version))!;
+const items = news.split(/^### New$/m)[1].split(/^- /m).slice(1, 4).map((t) => renderMarkdown(t.split(/\n(?:\n|#|- )/)[0].replace(/\s*\n\s*/g, " ")).replace(/^<p>|<\/p>\s*$/g, ""));
 ---
 <section class="band paper" id="install">
   <div class="wrap">
