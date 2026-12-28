@@ -27,7 +27,7 @@ The site (with the web app) and the API go live with every push to `main`. This 
    git push origin main
    ```
 
-   Now the site, the API and the download pages show the new version. Pushing `main` first would offer a download that doesn't exist yet. When Vercel is done, `pnpm check:live` asks the live site for every address it has, the downloads included.
+   Now the site, the API and the download pages show the new version. Pushing `main` first would offer a download that doesn't exist yet. A few minutes later `pnpm check:live` asks the live site for every address it has, the downloads included. It says so when Vercel isn't done yet.
 
 If step 4 fails before the release appears, nothing was published. Fix it, run `pnpm bump` with the same version again so the checksums match, and commit. Then remove the new tag on GitHub and here (`git push origin :v<version>`, `git tag -d v<version>`) and repeat from the tag. Never remove the tag of a version that is out.
 

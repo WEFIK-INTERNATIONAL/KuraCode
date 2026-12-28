@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `kuracode-web.vercel.app` leads to the site.
 - `APP_BASE_URL` and `API_BASE_URL` count only when they name a server on the same machine.
+- `pnpm check:live` also says when the site or the server doesn't run this version yet, and asks the sync routes.
 
 ## [0.11.0] - 2026-12-28
 

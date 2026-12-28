@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Is what people get in order? Asks the live site for every address it has, the server behind it, and whether signing
- * in leads back to it. Says what is missing. `pnpm check:live <address>` asks only the site, somewhere else.
+ * in leads back to it. Says what is missing. Both have to run the version of this folder.
+ * `pnpm check:live <address>` asks only the site, somewhere else.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -9,7 +10,10 @@ import { readFileSync } from "node:fs";
 const SITE = "https://kuracode.wefik.world";
 const SUPABASE = "https://iirewsgozaaznncczqba.supabase.co";
 const base = process.argv[2] ?? SITE;
-const vercel = JSON.parse(readFileSync(new URL("../packages/web/vercel.json", import.meta.url), "utf8"));
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const vercel = read("../packages/web/vercel.json");
+const { version } = read("../package.json");
+const WAIT = "After a push to main Vercel needs a few minutes. If it stays like this, look at the deployment there";
 let good = 0;
 const bad = [];
 const check = (what, ok, got = "") => (ok ? good++ : bad.push(`${what}${got ? `: ${got}` : ""}`));
@@ -27,13 +31,16 @@ async function signInAndServer() {
   check("Supabase sends people back here after signing in (docs/setup/04-supabase.md)", back.href.startsWith(`${SITE}/auth/callback`), `it sends them to ${back.origin}${back.pathname}`);
 
   const ready = await ask("https://api-kuracode.wefik.world/readyz");
-  check("the server is ready (https://api-kuracode.wefik.world/readyz)", ready.ok, answer(ready));
+  const server = await ready.json().catch(() => ({}));
+  check("the server is ready (https://api-kuracode.wefik.world/readyz)", ready.ok && server.schema?.status === "current", ready.ok ? `its database is ${server.schema?.status}` : answer(ready));
+  if (ready.ok) check(`the server runs ${version}`, server.version === version, `it runs ${server.version}. ${WAIT}`);
 }
 
 async function site() {
   const first = await get("/");
   if (first.status !== 200) return check(`${base} opens`, false, answer(first));
-  if (!(await first.text()).includes('"/_astro/')) return check(`${base} shows the site`, false, "it still shows the app from before 0.11. Push main (docs/RELEASING.md) and wait until Vercel is done");
+  const shown = /Version (\d+\.\d+\.\d+)/.exec(await first.text())?.[1];
+  if (shown !== version) return check(`${base} runs ${version}`, false, `it runs ${shown ?? "something else"}. ${WAIT}`);
   await all(["/", "/download", "/docs", "/pricing", "/changelog", "/compare", "/demo", "/support", "/privacy", "/permissions", "/security", "/terms", "/about", "/asset-library"], async (path) => {
     const r = await get(path), html = await r.text();
     check(path, r.status === 200 && html.includes("<h1") && !html.includes("/app/assets/"), `HTTP ${r.status}`);
@@ -69,6 +76,10 @@ async function site() {
 
   // The API, passed on. 401 means that it knows this site and only misses the sign-in; 403 that it doesn't know it.
   check("/api/plans", (await get("/api/plans")).ok);
+  for (const [path, method] of [["/api/sync/pull", "GET"], ["/api/sync/push", "POST"]]) {
+    const r = await get(path, { method });
+    check(`${path} asks for a sign-in`, r.status === 401, answer(r));
+  }
   const approve = await get("/api/auth/device/approve", { method: "POST", body: "{}", headers: { Origin: SITE, "Content-Type": "application/json" } });
   check("the API accepts requests from the site", approve.status === 401, `HTTP ${approve.status}`);
   for (const origin of ["moz-extension://76c49c7a-562b-4265-a0f1-4dfecbf81e58", `chrome-extension://${"a".repeat(32)}`]) {

@@ -13,8 +13,8 @@ The web app runs this version already. The extension follows with its next relea
   an empty page. Now it opens with everything else, and with what is left of that one.
 - **Changes from your other browsers arrive in time.** The extension put off its regular sync whenever you saved
   something. And a shared snippet you have already isn't saved a second time.
-- **Links and invitations from before 0.11** still work. Only the start of the address has changed, to
-  kuracode.wefik.world. The rest is the same.
+- **Older links and invitations** open when you put kuracode.wefik.world in place of the old start of the address.
+  The rest is the same.
 
 ## 0.11
 
