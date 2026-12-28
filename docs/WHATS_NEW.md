@@ -7,8 +7,8 @@ The parts of each version that you will notice.
 December 28, 2026
 
 - **Please update the extension.** Versions up to 0.10 can't sync any more, because the server moved to
-  kuracode.wefik.world too. Put the new version into the same folder, and your snippets stay.
-  [How to update](/download#update)
+  kuracode.wefik.world too. Put the new version into the same folder: your snippets stay, and what you saved in the
+  meantime syncs. [How to update](/download#update)
 - **A damaged entry no longer locks the library.** If your browser's storage held one broken snippet, KuraCode stayed
   an empty page. Now it opens with everything else, and with what is left of that one.
 - **Changes from your other browsers arrive in time.** The extension put off its regular sync whenever you saved

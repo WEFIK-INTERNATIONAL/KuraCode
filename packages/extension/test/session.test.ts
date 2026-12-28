@@ -42,6 +42,9 @@ describe("the session", () => {
     await expect(auth.token(false)).rejects.toThrow("Failed to fetch");
     api.mockResolvedValueOnce(json(503, { error: "Down" }));
     await expect(auth.token(false)).rejects.toMatchObject({ status: 503 });
+    // An address that was given up, as api.genioussonu.me was: whoever updates later is still signed in.
+    api.mockResolvedValueOnce(new Response("The deployment could not be found on Vercel.", { status: 404 }));
+    await expect(auth.token(false)).rejects.toMatchObject({ status: 404 });
     expect(await auth.user()).toMatchObject({ id: "u1" });
     api.mockResolvedValueOnce(json(401, { error: "Signed out", code: "refresh_failed" }));
     await expect(auth.token(false)).rejects.toMatchObject({ status: 401 });
