@@ -15,7 +15,7 @@ The site is built and waits for two settings. Until both are done, everything go
    | CNAME | `kuracode` | `f10ca7c27e8272b7.vercel-dns-017.com`, proxy off ("DNS only") |
    | TXT | `_vercel` | `vc-domain-verify=kuracode.wefik.world,7d976ef0e9f7b839b72c` |
 
-2. **Signing in.** In Supabase, *Authentication → URL Configuration*, set the Site URL to `https://kuracode.wefik.world` and add `https://kuracode.wefik.world/auth/callback` to the redirect URLs. Keep the one that is there.
+2. **Signing in.** In Supabase, *Authentication → URL Configuration*, set the Site URL to `https://kuracode.wefik.world` and add `https://kuracode.wefik.world/auth/callback` to the redirect URLs. Keep the one that is there. `pnpm check:live` says whether both settings are in place and whether the site is in order.
 3. **The switch.** Open the pull request [Switch to kuracode.wefik.world](https://github.com/WEFIK-INTERNATIONAL/KuraCode/pull/65), press *Ready for review*, then *Merge*, and [release](RELEASING.md) 0.11. From then on links and the extension use the new address, and the old one offers people to bring their library along.
 4. **Sign in once with GitHub and once with Google** at `https://kuracode.wefik.world/app`. Tests can't do this. If Google says the address doesn't match, add `https://iirewsgozaaznncczqba.supabase.co/auth/v1/callback` to the client in Google Cloud.
 

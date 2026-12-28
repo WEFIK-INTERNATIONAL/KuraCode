@@ -41,6 +41,7 @@
     "test:docs-freshness": "node --experimental-strip-types scripts/docs-freshness.ts",
     "test:content-truth": "node --experimental-strip-types scripts/scan-content-truth.ts",
     "test:upgrade": "pnpm --filter @kuracode/extension exec playwright test upgrade.spec.ts",
+    "check:live": "node scripts/check-live.mjs",
     "test:smoke-release": "bash scripts/post-release-smoke.sh",
     "features:build": "node --experimental-strip-types scripts/build-features-registry.ts",
     "doctor": "bash scripts/doctor.sh",
