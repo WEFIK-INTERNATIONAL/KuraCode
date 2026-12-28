@@ -6,18 +6,18 @@ The site (with the web app) and the API go live with every push to `main`. This 
 
 1. Write down what changed: technical notes under `## [Unreleased]` in `CHANGELOG.md`, and what people will notice in `docs/WHATS_NEW.md`. The second text becomes the release page on GitHub and the "What's new" page.
 2. Run `pnpm bump minor` (or `patch`, `major`, or a version like `1.2.3`). It sets the version everywhere, dates the changelog, rebuilds what carries the version, and writes the checksums of the new files into `packages/home/src/data/SHA256SUMS.txt` for the download pages.
-3. Commit, tag, and push the tag first:
+3. Commit, tag, and push the tag first. The commands take the version from step 2 by themselves:
 
    ```bash
-   git commit -am "chore(release): 0.10.0"
+   git commit -am "chore(release): $(node -p "require('./package.json').version")"
    ```
 
    ```bash
-   git tag v0.10.0
+   git tag "v$(node -p "require('./package.json').version")"
    ```
 
    ```bash
-   git push origin v0.10.0
+   git push origin "v$(node -p "require('./package.json').version")"
    ```
 
 4. GitHub runs every test, builds the files again, compares them with the checksums from step 2 and publishes them. Follow it under *Actions*.
@@ -29,7 +29,7 @@ The site (with the web app) and the API go live with every push to `main`. This 
 
    Now the site, the API and the download pages show the new version. Pushing `main` first would offer a download that doesn't exist yet. When Vercel is done, `pnpm check:live` asks the live site for every address it has, the downloads included.
 
-If step 4 fails before the release appears, nothing was published. Fix it, run `pnpm bump 0.10.0` again so the checksums match, and commit. Then remove the tag on GitHub and here (`git push origin :v0.10.0`, `git tag -d v0.10.0`) and repeat from the tag.
+If step 4 fails before the release appears, nothing was published. Fix it, run `pnpm bump` with the same version again so the checksums match, and commit. Then remove the new tag on GitHub and here (`git push origin :v<version>`, `git tag -d v<version>`) and repeat from the tag. Never remove the tag of a version that is out.
 
 A fix for people who can't wait is the same five steps with `pnpm bump patch`. If `main` holds something unfinished, start a branch at the last tag instead (`git switch -c fix/0.10.1 v0.10.0`) and merge it into `main` after the release.
 
