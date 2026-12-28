@@ -27,7 +27,7 @@ How KuraCode works inside. What people see is in [USER_GUIDE.md](USER_GUIDE.md),
 | :--- | :--- |
 | `packages/config` | Facts and pure functions shared by everything: plans, addresses, the sync protocol, language detection, titles, highlighting, the credential check, share links, Markdown |
 | `packages/ui` | The React interface and the engine behind it |
-| `packages/web` | The web app: routes, IndexedDB, sign-in, the service worker; builds into `packages/home/public/app`. Also `old-address/`: the hand-over page still at app.genioussonu.me |
+| `packages/web` | The web app: routes, IndexedDB, sign-in, the service worker; builds into `packages/home/public/app`. Also `old-address/`: the hand-over page for app.genioussonu.me. `vercel.json` here builds the site and is the map of its addresses |
 | `packages/extension` | The extension: saving from pages, its storage, sign-in by code, the background worker |
 | `packages/api` | The server |
 | `packages/home` | The site at kuracode.wefik.world (Astro, Node 24, static): public pages, the web app under /app, /api passed on to the server |
@@ -40,12 +40,12 @@ Everything a person or a client needs is at https://kuracode.wefik.world:
 
 - `/` and the public pages (`/download`, `/docs`, `/pricing`, `/changelog`, and so on): static HTML from `packages/home`, the Astro site.
 - `/app`, `/s`, `/s/:id`, `/join/:code`, `/device`, `/auth/callback`, `/moved`: the web app from `packages/web`, built into `packages/home/public/app` before the site builds and served from there. The service worker at `/app/sw.js` has scope `/`.
-- `/api/*`: passed on to `https://kuracode-api.vercel.app/api/*` by a rewrite in `packages/home/vercel.json`. The visitor's IP reaches the server unchanged, so rate limits work.
+- `/api/*`: passed on to `https://kuracode-api.vercel.app/api/*` by a rewrite in `packages/web/vercel.json`. The visitor's IP reaches the server unchanged, so rate limits work.
 - `/downloads/kuracode-<browser>-<version>.zip`: the current release is a static file (fetched and checksum-verified at build time); older versions are passed on to the GitHub release by a rewrite.
 
 The web app calls `location.origin + /api`. Extensions from 0.11 on call `https://kuracode.wefik.world/api`. Neither depends on where the server runs, so it can move without breaking an extension somebody installed by hand.
 
-The old address (app.genioussonu.me) stays up with only the hand-over page until the owner removes it. Browsers keep a library per address, so that page passes it on from window to window: `packages/web/old-address` sends it, `packages/web/src/pages/Moved.tsx` receives it, and `packages/ui/src/engine/carry.ts` merges it. Extensions up to 0.10.0 call api.genioussonu.me directly, so that address has to stay as long as people use them.
+The old address (app.genioussonu.me) belongs to the same project and shows only the hand-over page, until the owner removes it. Everything else there leads to the new address. Browsers keep a library per address, so that page passes it on from window to window: `packages/web/old-address` sends it, `packages/web/src/pages/Moved.tsx` receives it, and `packages/ui/src/engine/carry.ts` merges it. Extensions up to 0.10.0 call api.genioussonu.me directly, so that address has to stay as long as people use them.
 
 ## The engine
 
@@ -90,4 +90,4 @@ Plain Node, bundled into `packages/api/api/index.js` (committed, built by `pnpm 
 
 ## Deploying
 
-A push to `main` deploys `packages/home` and `packages/api` on Vercel. `packages/web` deploys only the hand-over page at app.genioussonu.me and needs no settings. The extension is released by a version tag; see [RELEASING.md](RELEASING.md).
+A push to `main` deploys the site (project `kuracode-web`, built by `packages/web/vercel.json`) and the API (`kuracode-api`) on Vercel: [setup/vercel.md](setup/vercel.md). The server also answers at api-kuracode.wefik.world, for `/readyz` and other checks. The extension is released by a version tag; see [RELEASING.md](RELEASING.md).

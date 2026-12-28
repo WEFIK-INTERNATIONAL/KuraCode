@@ -5,6 +5,7 @@
   "regions": ["sin1"],
   "installCommand": "pnpm install --frozen-lockfile",
   "outputDirectory": "public",
+  "redirects": [{ "source": "/", "destination": "https://kuracode.wefik.world", "permanent": false }],
   "rewrites": [
     {
       "source": "/(.*)",

@@ -10,10 +10,10 @@
 | Host | Engine | Verified Property | Status / Indexed Count | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | `kuracode.wefik.world` | Google Search Console | Domain DNS TXT | Pending: owner must verify domain `wefik.world` in Search Console | Owner Checklist |
-| `kuracode.wefik.world` | Bing Webmaster Tools | IndexNow / DNS | Pending: owner must add property | `robots.txt` + `sitemap-index.xml` |
+| `kuracode.wefik.world` | Bing Webmaster Tools | IndexNow / DNS | Pending: owner must add property | `robots.txt` + `sitemap.xml` |
 | `kuracode.wefik.world` | Yandex / DuckDuckGo | IndexNow | Pending: owner must add property | IndexNow Key |
 
-Sitemap is at `https://kuracode.wefik.world/sitemap-index.xml`.
+Sitemap is at `https://kuracode.wefik.world/sitemap.xml`.
 
 ### Core Metrics (Baseline — not measured, site not yet indexed at kuracode.wefik.world)
 - **Total Indexable Canonical Routes:** 14 (`/`, `/download`, `/docs`, `/pricing`, `/changelog`, `/compare`, `/demo`, `/support`, `/privacy`, `/permissions`, `/security`, `/terms`, `/about`, `/asset-library`)

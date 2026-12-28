@@ -18,7 +18,7 @@ export function getAppUrls() {
   const app = setting(SITE_URL, "APP_BASE_URL", "PUBLIC_APP_URL");
   return {
     appBaseUrl: app,
-    /** /api on the site is passed on to the server (packages/home/vercel.json), wherever that runs. */
+    /** /api on the site is passed on to the server (packages/web/vercel.json), wherever that runs. */
     apiBaseUrl: setting(app, "API_BASE_URL"),
     homeUrl: `${SITE_URL}/`,
     supportUrl: `${app}/support`,

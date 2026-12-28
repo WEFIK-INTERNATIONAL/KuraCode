@@ -20,8 +20,8 @@ base.beforeAll(async () => {
   // Both clients are built to talk to this machine, next to the real builds.
   run("packages/extension", ["build.mjs"], { KURA_TEST_API: URLS.web, KURA_TEST_APP: URLS.web, KURA_OUT: `${LOCAL}extension` });
   run("packages/web", ["node_modules/vite/bin/vite.js", "build", "--outDir", `${LOCAL}site/app`, "--emptyOutDir"], { VITE_PUBLIC_SUPABASE_URL: URLS.supabase, VITE_PUBLIC_SUPABASE_ANON_KEY: ANON_KEY, VITE_OLD_APP_URL: URLS.old });
-  run("packages/web", ["old-address/build.mjs"], { KURA_TEST_APP: URLS.web, KURA_TEST_OLD: URLS.old, KURA_OUT: `${LOCAL}old` });
-  stack = await startLiveStack({ site: `${LOCAL}site`, old: `${LOCAL}old` });
+  run("packages/web", ["old-address/build.mjs"], { KURA_TEST_APP: URLS.web, KURA_TEST_OLD: URLS.old, KURA_OUT: `${LOCAL}site` });
+  stack = await startLiveStack({ site: `${LOCAL}site` });
   const executablePath = process.env.KURA_E2E_CHROMIUM || process.env.CHROME_PATH;
   browser = await chromium.launch(executablePath ? { executablePath } : {});
 });

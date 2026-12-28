@@ -22,7 +22,7 @@ function offline(): Plugin {
   };
 }
 
-/** The app's other addresses (/s, /join, /device, /auth/callback, /moved), as packages/home/vercel.json serves them. */
+/** The app's other addresses (/s, /join, /device, /auth/callback, /moved), as vercel.json serves them. */
 function addresses(): Plugin {
   const use = (middlewares: Connect.Server) =>
     void middlewares.use((req, _res, next) => {

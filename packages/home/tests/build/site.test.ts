@@ -14,7 +14,7 @@ import { TOOLS } from "../../src/data/comparison.ts";
 
 const DIST = new URL("../../dist/", import.meta.url).pathname;
 const SUMS = new URL("../../src/data/SHA256SUMS.txt", import.meta.url).pathname;
-const VERCEL = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+const VERCEL = JSON.parse(readFileSync(new URL("../../../web/vercel.json", import.meta.url), "utf8"));
 
 // /data, /welcome, /update, /review are permanent redirects in vercel.json — no built HTML page.
 const PAGES = [
@@ -189,6 +189,14 @@ describe("whole site", () => {
     expect(installed.start_url).toBe("/app");
     for (const icon of installed.icons) expect(existsSync(join(DIST, icon.src)), icon.src).toBe(true);
   });
+
+  it("holds the page for the old addresses, out of search results", () => {
+    const page = readFileSync(join(DIST, "old-address/index.html"), "utf8");
+    expect(page).toContain('content="noindex"');
+    const files = [...page.matchAll(/(?:href|src)="(\/[^"]+)"/g), ...readFileSync(join(DIST, "old-address/style.css"), "utf8").matchAll(/url\("?([^")]+)/g)].map(([, f]) => (f.startsWith("/") ? f : `old-address/${f}`));
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const file of [...files, "sw.js"]) expect(existsSync(join(DIST, file)), file).toBe(true);
+  });
 });
 
 describe("homepage", () => {
@@ -252,10 +260,10 @@ describe("site files", () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  it("serves robots.txt pointing at the sitemap", () => {
-    const robots = readFileSync(join(DIST, "robots.txt"), "utf8");
-    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
-    expect(existsSync(join(DIST, "sitemap-index.xml"))).toBe(true);
+  it("has one sitemap, at the address robots.txt names", () => {
+    expect(readFileSync(join(DIST, "robots.txt"), "utf8")).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+    expect(VERCEL.rewrites).toContainEqual({ source: "/sitemap.xml", destination: "/sitemap-0.xml" });
+    expect(readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f))).toEqual(["sitemap-0.xml"]);
   });
 
   it("lists indexable pages in the sitemap and leaves the rest out", () => {

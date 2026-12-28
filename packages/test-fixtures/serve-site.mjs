@@ -1,8 +1,8 @@
 /**
- * The site the way Vercel serves it: packages/home/vercel.json decides about addresses, headers and what
+ * The site the way Vercel serves it: packages/web/vercel.json decides about addresses, headers and what
  * is passed on. For the browser tests of the site, and for the app in the local live system.
  *
- *   node serve-site.mjs <folder> <port> [vercel.json]
+ *   node serve-site.mjs <folder> <port> [host]
  */
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
@@ -52,18 +52,19 @@ function compile(source) {
 const fill = (destination, values) => destination.replace(/:(\w+)[*+]?/g, (all, name) => values[name] ?? all);
 
 /**
- * `config` is the vercel.json to go by. `api` answers what goes on to the API; without it that part of the
- * site is missing. `swap` changes addresses in headers and redirects, for stand-ins on this machine.
+ * `host` is the name it answers as: the old addresses get something else. `api` answers what goes on to the API;
+ * without it that part of the site is missing. `swap` changes addresses in headers and redirects, for stand-ins
+ * on this machine.
  */
-export function serveSite(dist, { config = new URL("../home/vercel.json", import.meta.url), api, swap = (value) => value } = {}) {
-  const { redirects = [], rewrites = [], headers = [] } = JSON.parse(readFileSync(config, "utf8"));
-  const rules = (list) => list.map((rule) => ({ ...rule, match: compile(rule.source) }));
-  const [moves, passes, extras] = [redirects, rewrites, headers].map(rules);
-  /** Where the first rule that fits leads, or null. */
+export function serveSite(dist, { host = "kuracode.wefik.world", api, swap = (value) => value } = {}) {
+  const { redirects, rewrites, headers } = JSON.parse(readFileSync(new URL("../web/vercel.json", import.meta.url), "utf8"));
+  const counts = ({ has = [] }) => has.every(({ type, value }) => type === "host" && value === host);
+  const [moves, passes, extras] = [redirects, rewrites, headers].map((list) => list.filter(counts).map((rule) => ({ ...rule, match: compile(rule.source) })));
+  /** The first rule that fits, with the address it leads to, or null. */
   const goes = (list, pathname) => {
-    for (const { match, destination } of list) {
-      const values = match(pathname);
-      if (values) return fill(destination, values);
+    for (const rule of list) {
+      const values = rule.match(pathname);
+      if (values) return { ...rule, to: fill(rule.destination, values) };
     }
     return null;
   };
@@ -73,11 +74,12 @@ export function serveSite(dist, { config = new URL("../home/vercel.json", import
   return http.createServer((req, res) => {
     const url = new URL(req.url, "http://x");
     const pathname = decodeURIComponent(url.pathname);
+    // cleanUrls and trailingSlash: a page has one address, without .html, /index or a slash at the end.
+    const clean = pathname.replace(/\/$/, "").replace(/\.html$/, "").replace(/\/index$/, "") || "/";
+    if (clean !== pathname) return res.writeHead(308, { Location: clean + url.search }).end();
     const moved = goes(moves, pathname);
-    if (moved) return res.writeHead(308, { Location: swap(moved) + url.search }).end();
-    // cleanUrls: a page has one address, and it doesn't end in .html.
-    if (pathname.endsWith(".html")) return res.writeHead(308, { Location: pathname.replace(/(\/index)?\.html$/, "") || "/" }).end();
-    const passed = find(pathname) ? null : goes(passes, pathname);
+    if (moved) return res.writeHead(moved.permanent ? 308 : 307, { Location: swap(moved.to) + url.search }).end();
+    const passed = find(pathname) ? undefined : goes(passes, pathname)?.to;
     if (passed?.startsWith("https:")) {
       if (!api || !pathname.startsWith("/api/")) return res.writeHead(502).end();
       const on = http.request(`${api}${req.url}`, { method: req.method, headers: { ...req.headers, host: new URL(api).host } }, (answer) => {
@@ -97,6 +99,6 @@ export function serveSite(dist, { config = new URL("../home/vercel.json", import
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dist, port, config] = process.argv.slice(2);
-  serveSite(dist, config ? { config } : {}).listen(Number(port), "localhost", () => console.info(`http://localhost:${port}`));
+  const [dist, port, host] = process.argv.slice(2);
+  serveSite(dist, { host }).listen(Number(port), "localhost", () => console.info(`http://localhost:${port}`));
 }

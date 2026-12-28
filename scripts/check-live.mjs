@@ -1,42 +1,44 @@
 #!/usr/bin/env node
 /**
- * Is what people get in order? Asks the live site for every address it has, and says what is missing.
- *
- *   pnpm check:live                                the site at kuracode.wefik.world, with DNS and signing in
- *   pnpm check:live https://….vercel.app <token>   only the site, on a protected deployment. The token comes from
- *                                                  `vercel project token kuracode --scope wefik-plugin`
+ * Is what people get in order? Asks the live site for every address it has, and whether what is set by hand at
+ * Supabase and Vercel is there. Says what is missing. `pnpm check:live <address>` asks only the site, somewhere else.
  */
 import { createHash } from "node:crypto";
-import { Resolver } from "node:dns/promises";
 import { readFileSync } from "node:fs";
 
 const SITE = "https://kuracode.wefik.world";
 const SUPABASE = "https://iirewsgozaaznncczqba.supabase.co";
-const [base = SITE, token] = process.argv.slice(2);
-const vercel = JSON.parse(readFileSync(new URL("../packages/home/vercel.json", import.meta.url), "utf8"));
+const base = process.argv[2] ?? SITE;
+const vercel = JSON.parse(readFileSync(new URL("../packages/web/vercel.json", import.meta.url), "utf8"));
 let good = 0;
 const bad = [];
 const check = (what, ok, got = "") => (ok ? good++ : bad.push(`${what}${got ? `: ${got}` : ""}`));
-const get = (path, init = {}) => fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(20_000), ...init, headers: { ...(token && { "x-vercel-trusted-oidc-idp-token": token }), ...init.headers } });
+const ask = (url, init) => fetch(url, { redirect: "manual", signal: AbortSignal.timeout(20_000), ...init }).catch((err) => new Response(null, { status: 599, statusText: err.cause?.code ?? err.message }));
+const get = (path, init) => ask(base + path, init);
+const answer = (r) => (r.status === 599 ? r.statusText : `HTTP ${r.status}`);
 const all = (list, run) => Promise.all(list.map((x) => run(x).catch((err) => check(String(x), false, err.cause?.code ?? err.message))));
 const header = (r, name) => r.headers.get(name) ?? "";
 
-async function addressAndSignIn() {
-  const dns = new Resolver();
-  dns.setServers(["1.1.1.1"]);
-  const cname = await dns.resolveCname(new URL(SITE).host).catch(() => []);
-  check("DNS: there is no CNAME record for kuracode.wefik.world yet (docs/OWNER_CHECKLIST.md)", cname.length > 0);
+/** What is set by hand (docs/OWNER_CHECKLIST.md). */
+async function settings() {
   // Supabase says where it would send people back to, also when a sign-in is cancelled before it starts.
-  const step = async (url) => new URL(header(await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(20_000) }), "location"));
+  const step = async (url) => new URL(header(await ask(url), "location"));
   const provider = await step(`${SUPABASE}/auth/v1/authorize?provider=github&redirect_to=${encodeURIComponent(`${SITE}/auth/callback`)}`);
   const back = await step(`${SUPABASE}/auth/v1/callback?error=access_denied&error_description=check&state=${encodeURIComponent(provider.searchParams.get("state") ?? "")}`);
-  check("Supabase doesn't send people back to kuracode.wefik.world after signing in (docs/OWNER_CHECKLIST.md)", back.href.startsWith(`${SITE}/auth/callback`), `it sends them to ${back.origin}${back.pathname}`);
-  return cname.length > 0;
+  check("Supabase sends people back here after signing in (docs/setup/04-supabase.md)", back.href.startsWith(`${SITE}/auth/callback`), `it sends them to ${back.origin}${back.pathname}`);
+
+  const ready = await ask("https://api-kuracode.wefik.world/readyz");
+  check("the server is ready (https://api-kuracode.wefik.world/readyz)", ready.ok, answer(ready));
+  const oldApi = await ask("https://api.genioussonu.me/healthz");
+  check("api.genioussonu.me belongs to the Vercel project kuracode-api, so that extensions up to 0.10 can sync", oldApi.ok, answer(oldApi));
+  const oldApp = await ask("https://app.genioussonu.me/");
+  check("app.genioussonu.me belongs to the Vercel project kuracode-web, so that people can bring their library along", oldApp.status < 400, answer(oldApp));
 }
 
 async function site() {
-  const first = await get("/").catch((err) => ({ status: err.cause?.code ?? err.message }));
-  if (first.status !== 200) return check(`${base} doesn't open`, false, `HTTP ${first.status}`);
+  const first = await get("/");
+  if (first.status !== 200) return check(`${base} opens`, false, answer(first));
+  if (!(await first.text()).includes('"/_astro/')) return check(`${base} shows the site`, false, "it still shows the app from before 0.11. Push main (docs/RELEASING.md) and wait until Vercel is done");
   await all(["/", "/download", "/docs", "/pricing", "/changelog", "/compare", "/demo", "/support", "/privacy", "/permissions", "/security", "/terms", "/about", "/asset-library"], async (path) => {
     const r = await get(path), html = await r.text();
     check(path, r.status === 200 && html.includes("<h1") && !html.includes("/app/assets/"), `HTTP ${r.status}`);
@@ -47,7 +49,7 @@ async function site() {
     check(`${path} opens the app`, r.status === 200 && (await r.text()).includes('src="/app/assets/index-'), `HTTP ${r.status}`);
     if (path.startsWith("/s/")) check(`${path} stays out of search engines`, header(r, "x-robots-tag").includes("noindex") && header(r, "referrer-policy") === "no-referrer");
   });
-  const moves = vercel.redirects.filter((r) => !r.source.includes(":")).map((r) => [r.source, r.destination]);
+  const moves = vercel.redirects.filter((r) => !r.has && !r.source.includes(":")).map((r) => [r.source, r.destination]);
   await all([...moves, ["/docs/a/b", "/docs"], ["/pricing.html", "/pricing"], ["/index.html", "/"], ["/app/", "/app"]], async ([path, to]) => {
     const r = await get(path);
     check(`${path} leads to ${to}`, r.status === 308 && new URL(header(r, "location"), base).pathname === to, `HTTP ${r.status} ${header(r, "location")}`);
@@ -58,11 +60,19 @@ async function site() {
   await all([...new Set(files)], async (path) => check(`${path} is there and may be kept`, (await get(path)).ok && header(await get(path), "cache-control").includes("immutable")));
   const worker = await get("/app/sw.js");
   check("the service worker", worker.ok && header(worker, "service-worker-allowed") === "/" && header(worker, "cache-control").includes("no-cache"), `HTTP ${worker.status}`);
-  await all([["/robots.txt", "text/plain"], ["/sitemap-index.xml", "xml"], ["/site.webmanifest", "json"], ["/.well-known/security.txt", "text/plain"], ["/favicon.ico", "icon"], ["/og/kuracode.png", "image/png"]], async ([path, type]) => {
+  await all([["/robots.txt", "text/plain"], ["/sitemap.xml", "xml"], ["/site.webmanifest", "json"], ["/.well-known/security.txt", "text/plain"], ["/favicon.ico", "icon"], ["/og/kuracode.png", "image/png"]], async ([path, type]) => {
     const r = await get(path);
     check(path, r.ok && header(r, "content-type").includes(type), `HTTP ${r.status} ${header(r, "content-type")}`);
   });
   check("an address that doesn't exist says so", (await get("/nothing/here")).status === 404);
+
+  // This name always leads to the same Vercel project, so it shows what people get at the old addresses.
+  if (base === SITE) {
+    const old = "https://kuracode-web.vercel.app";
+    const [front, page, link] = await Promise.all(["/", "/old-address", "/device?code=ABCD-EFGH"].map((path) => ask(old + path)));
+    check("the old addresses open the page that brings a library along", new URL(header(front, "location"), old).pathname === "/old-address" && page.ok && (await page.text()).includes("KuraCode has a new address"), answer(front));
+    check("old links lead here, with everything in them", header(link, "location") === `${SITE}/device?code=ABCD-EFGH`, `${answer(link)} ${header(link, "location")}`);
+  }
 
   // The API, passed on. 401 means that it knows this site and only misses the sign-in; 403 that it doesn't know it.
   check("/api/plans", (await get("/api/plans")).ok);
@@ -87,7 +97,9 @@ async function site() {
   check("signing in is set up in the app", parts.concat(entry).some((js) => js.includes(SUPABASE)) && /sb_publishable_/.test(parts.join("") + entry));
 }
 
-if (base !== SITE || (await addressAndSignIn())) await site();
+const run = (what, part) => part().catch((err) => check(what, false, err.message));
+if (base === SITE) await run("Supabase answers", settings);
+await run("everything on the site could be asked", site);
 if (bad.length) console.error(`${good} fine, ${bad.length} not:\n${bad.map((b) => `  ✗ ${b}`).join("\n")}`);
 else console.info(`All ${good} checks passed: ${base}`);
 process.exitCode = bad.length ? 1 : 0;

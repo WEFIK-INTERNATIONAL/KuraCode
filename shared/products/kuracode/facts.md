@@ -7,7 +7,7 @@
 **Primary Surfaces:**
 1. Browser Extension: Google Chrome (MV3), Microsoft Edge (MV3), Mozilla Firefox (MV3)
 2. Site and Web Application: `https://kuracode.wefik.world` (app at `/app`)
-3. API Gateway: `https://api.genioussonu.me` (also at `https://kuracode.wefik.world/api`)
+3. API: `https://kuracode.wefik.world/api`, passed on to the server at `https://api-kuracode.wefik.world`
 
 ---
 
@@ -37,7 +37,7 @@
    - **Grant Type:** RFC 8628 OAuth 2.0 Device Authorization Grant.
    - **Device Approval:** Initiated from extension -> user confirms 8-character user code at `https://kuracode.wefik.world/device`.
    - **Database:** Supabase PostgreSQL with strict Row-Level Security (RLS) guaranteeing tenant isolation.
-   - **API access:** Extensions call `https://kuracode.wefik.world/api` by default (a rewrite forwards to `kuracode-api.vercel.app`). Extensions up to 0.10.0 call `https://api.genioussonu.me` directly; that project stays up.
+   - **API access:** Extensions call `https://kuracode.wefik.world/api` by default (passed on to the server). Extensions up to 0.10.0 call `https://api.genioussonu.me` directly.
 
 5. **Privacy & Security Guarantees:**
    - **Zero Background Clipboard Snooping:** No background listeners or automatic reading of the clipboard. It is read once, when the person presses *Paste*.

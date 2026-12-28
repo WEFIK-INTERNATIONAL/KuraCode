@@ -122,16 +122,16 @@ function fakeSupabase() {
 }
 
 /**
- * Starts all of it. `site` is a folder with the web app, built with URLS above, under app/; `old` is a build of
- * the page at the app's old address. Leave them out to do without.
+ * Starts all of it. `site` is a folder with the web app, built with URLS above, under app/, and with the page for
+ * the app's old address if that is needed. Leave it out to do without.
  */
-export async function startLiveStack({ site, old, apiEnv = {} } = {}) {
+export async function startLiveStack({ site, apiEnv = {} } = {}) {
   const supabase = fakeSupabase();
   await listen(supabase.server, PORTS.supabase);
   const swap = (value) => value.replace("https://*.supabase.co", URLS.supabase).replace("wss://*.supabase.co", URLS.supabase.replace("http", "ws"));
   const web = site ? serveSite(site, { api: URLS.api, swap }) : null;
   if (web) await listen(web, PORTS.web);
-  const before = old ? serveSite(old, { config: new URL("../web/vercel.json", import.meta.url), swap: (value) => value.replace("https://kuracode.wefik.world", URLS.web) }) : null;
+  const before = site ? serveSite(site, { host: "app.genioussonu.me", swap: (value) => value.replace("https://kuracode.wefik.world", URLS.web) }) : null;
   if (before) await listen(before, PORTS.old);
 
   let log = "";

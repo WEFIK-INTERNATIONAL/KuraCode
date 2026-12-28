@@ -22,8 +22,8 @@ The web app runs this version already. The extension follows with its next relea
 - Open it once more in the browser that has your snippets and press *Take everything along*. Your browser
   hands them over directly. Nothing is uploaded, and the copy there stays.
 - If you had installed the web app or bookmarked it, do that again at the new address.
-- The extension keeps its own library, so there is nothing to do. Versions up to 0.10 go on working.
-  [Update](/download#update) when it suits you.
+- The extension keeps its own library, so there is nothing to bring along. [Update](/download#update) it, so that
+  it syncs through the new address.
 
 ## 0.10
 

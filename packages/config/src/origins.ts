@@ -4,12 +4,11 @@
  */
 import { OLD_APP_URL, SITE_URL, getAppUrls } from "./urls.ts";
 
-/** Our own pages: production, previews on Vercel, and a server on this machine. */
+/** Our own pages, and a server on this machine. Previews on Vercel only show: nobody can sign in there. */
 export function isAllowedFirstPartyOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
   return (
     [getAppUrls().appBaseUrl, SITE_URL, OLD_APP_URL].includes(origin) || // the old one: tabs that were open there when the app moved
-    /^https:\/\/kuracode-[a-z0-9-]+-wefik-plugin\.vercel\.app$/.test(origin) || // only this team can have such addresses
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
   );
 }

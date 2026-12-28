@@ -5558,7 +5558,7 @@ function getAppUrls() {
   const app = setting(SITE_URL, "APP_BASE_URL", "PUBLIC_APP_URL");
   return {
     appBaseUrl: app,
-    /** /api on the site is passed on to the server (packages/home/vercel.json), wherever that runs. */
+    /** /api on the site is passed on to the server (packages/web/vercel.json), wherever that runs. */
     apiBaseUrl: setting(app, "API_BASE_URL"),
     homeUrl: `${SITE_URL}/`,
     supportUrl: `${app}/support`,
@@ -5572,7 +5572,6 @@ function getAppUrls() {
 function isAllowedFirstPartyOrigin(origin) {
   if (!origin) return false;
   return [getAppUrls().appBaseUrl, SITE_URL, OLD_APP_URL].includes(origin) || // the old one: tabs that were open there when the app moved
-  /^https:\/\/kuracode-[a-z0-9-]+-wefik-plugin\.vercel\.app$/.test(origin) || // only this team can have such addresses
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 function isAllowedDeviceAuthOrigin(origin) {

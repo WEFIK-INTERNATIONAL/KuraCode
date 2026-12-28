@@ -13,7 +13,7 @@ The extension has no addresses of its own here. It shows a code, and the person 
 
 ## Database
 
-`supabase/migrations` holds the tables. The production build of the API applies what is missing, on a new project from the first file on. Each file goes in completely or not at all, and a failed one stops the deployment. When everything is there, `https://api.genioussonu.me/readyz` says `"schema":{"status":"current"`.
+`supabase/migrations` holds the tables. The production build of the API applies what is missing, on a new project from the first file on. Each file goes in completely or not at all, and a failed one stops the deployment. When everything is there, `https://api-kuracode.wefik.world/readyz` says `"schema":{"status":"current"`.
 
 By hand: put `DATABASE_URL` into `.env.local` and run `pnpm db:migrate`.
 
@@ -23,7 +23,7 @@ Browsers can't read the tables. Their roles (`anon`, `authenticated`) have no ri
 
 | Key | Goes to |
 | :--- | :--- |
-| Project URL and `anon` key | `kuracode` and `kuracode-api`. They are public by design |
+| Project URL and `anon` key | `kuracode-web` and `kuracode-api`. They are public by design |
 | `service_role` key | `kuracode-api` only. It can do everything |
 | Database password | `kuracode-api` only |
 

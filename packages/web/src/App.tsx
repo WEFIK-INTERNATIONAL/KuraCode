@@ -10,7 +10,7 @@ const Offline = lazy(() => import("./pages/Offline"));
 
 const clean = (path: string): string => path.replace(/\/+$/, "") || "/";
 
-/** The addresses in packages/home/vercel.json that lead here. Everything else on this site is a page of packages/home. */
+/** The addresses in packages/web/vercel.json that lead here. Everything else on this site is a page of packages/home. */
 function route(path: string, navigate: (to: string, replace?: boolean) => void): [title: string | null, view: React.ReactNode] {
   const [, first, second, ...rest] = path.split("/");
   if (path === "/app") return [null, <Library />];

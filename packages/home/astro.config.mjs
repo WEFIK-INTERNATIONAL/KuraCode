@@ -9,10 +9,7 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [
-    sitemap({
-      lastmod: new Date(),
-      filter: (page) => !NOINDEX_PATHS.some((p) => new URL(page).pathname === p),
-    }),
+    sitemap({ filter: (page) => !NOINDEX_PATHS.some((p) => new URL(page).pathname === p) }),
   ],
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
   // The site shares its address with people's libraries, so it runs no inline scripts (vercel.json says so to browsers).

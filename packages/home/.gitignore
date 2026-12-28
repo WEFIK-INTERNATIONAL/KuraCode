@@ -1,7 +1,9 @@
 .astro/
 # Fetched and checksum-verified at build time (scripts/fetch-downloads.mjs).
 public/downloads/
-# The web app (packages/web), built into the site.
+# The web app and the page for its old addresses (packages/web), built into the site.
 public/app/
+public/old-address/
+public/sw.js
 playwright-report/
 public/brand/

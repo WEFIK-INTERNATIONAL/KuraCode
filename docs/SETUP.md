@@ -27,6 +27,6 @@ Where the secrets are, and what to do when one leaks: [11-secret-hygiene.md](set
 ## When a service is down
 
 - **Vercel:** the web app opens from the browser's own copy and works on the device. The extension keeps working. Sync waits.
-- **Supabase:** the same, and nobody can sign in. Changes stay on the device and go up later. `https://api.genioussonu.me/readyz` answers 503.
+- **Supabase:** the same, and nobody can sign in. Changes stay on the device and go up later. `https://api-kuracode.wefik.world/readyz` answers 503.
 - **Only its live updates, or more than 200 people connected on the free plan** (as of November 2026): changes arrive within 30 seconds instead of one or two.
 - **Upstash:** each server instance counts attempts for itself.

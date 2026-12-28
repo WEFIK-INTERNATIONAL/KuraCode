@@ -498,3 +498,14 @@ parameter instead of inlining it.
   3. The old address hands a library over from window to window (`postMessage`, both sides check the exact address). Uploading it for the way would have broken the promise that nothing leaves the browser without an account.
   4. No analytics and no scripts from others, because a script on any page of the site could read the libraries kept there. The switch for Google Analytics is gone.
 - Consequence: app.genioussonu.me has to exist until people had time to bring their libraries along. api.genioussonu.me has to exist as long as extensions up to 0.10.0 are in use, because those call it directly.
+
+## #37 The site is built by the project kuracode-web
+
+- Date: 2026-12-28 | Status: accepted
+- Context: The site was prepared in a Vercel project of its own (`kuracode` in the team `wefik-plugin`, root `packages/home`). The owner attached `kuracode.wefik.world` to `kuracode-web` and a new name, `api-kuracode.wefik.world`, to `kuracode-api`. These are the two projects the old names belonged to.
+- Decision:
+  1. `packages/web/vercel.json` builds the whole site and is the one map of its addresses. Nothing has to be set in Vercel for it, and a third project isn't needed.
+  2. The old names are served by the same deployment, with rules that count for one host (`has`): the hand-over page at `/old-address`, and everything else leads to the new address. `/sw.js` removes the worker of the old app, also for people who opened that app at the new address before 0.11 was there.
+  3. Clients go on calling `/api` on the site (#36). The server's own name is for checks. The site passes `/api` on to `kuracode-api.vercel.app`, because that way was measured: the server sees the visitor's address, which the rate limits need.
+  4. Previews on Vercel may not call the API any more. Nobody can sign in there, because Supabase doesn't know their addresses.
+- Consequence: Giving up `app.genioussonu.me` means removing that name, never deleting the project. The project `kuracode` is no longer used.

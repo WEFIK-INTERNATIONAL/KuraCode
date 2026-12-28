@@ -1,18 +1,10 @@
 # Cloudflare
 
-Only the DNS records. In the zone `genioussonu.me` under *DNS → Records*:
+Only the DNS records. For every name, Vercel shows the values under *Settings → Domains* of [its project](vercel.md): a CNAME record, and often a TXT record `_vercel` as proof. Several `_vercel` records can stand side by side. A name that was removed and added again gets a new proof value.
 
-| Type | Name | Content |
-| :--- | :--- | :--- |
-| CNAME | `app` | `cname.vercel-dns.com` |
-| CNAME | `api` | `cname.vercel-dns.com` |
-| TXT, twice | `_vercel` | what each Vercel project shows under *Settings → Domains* (`vc-domain-verify=…`) |
-
-In the zone `wefik.world`:
-
-| Type | Name | Content |
-| :--- | :--- | :--- |
-| CNAME | `kuracode` | `f10ca7c27e8272b7.vercel-dns-017.com` |
-| TXT | `_vercel` | `vc-domain-verify=kuracode.wefik.world,7d976ef0e9f7b839b72c` (add alongside any other `_vercel` records already there) |
+| Zone | Names |
+| :--- | :--- |
+| `wefik.world` | `kuracode`, `api-kuracode` |
+| `genioussonu.me` | `app` and `api`, the addresses from before 0.11. When you give one up, delete its record here first, and only then the name in Vercel |
 
 Leave the proxy off ("DNS only", the grey cloud). With it on, Vercel can't renew the certificates.

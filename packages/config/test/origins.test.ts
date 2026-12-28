@@ -5,7 +5,6 @@ describe("who may call the API from a browser", () => {
   it("allows configured web application origins", () => {
     expect(isAllowedDeviceAuthOrigin("https://kuracode.wefik.world")).toBe(true);
     expect(isAllowedDeviceAuthOrigin("https://app.genioussonu.me")).toBe(true);
-    expect(isAllowedDeviceAuthOrigin("https://kuracode-git-main-wefik-plugin.vercel.app")).toBe(true);
   });
 
   it("allows localhost origins for development and CI", () => {
@@ -37,6 +36,7 @@ describe("who may call the API from a browser", () => {
     // Anybody can have a project with these names at Vercel.
     expect(isAllowedFirstPartyOrigin("https://kuracode.vercel.app")).toBe(false);
     expect(isAllowedFirstPartyOrigin("https://kuracode-web.vercel.app")).toBe(false);
+    expect(isAllowedFirstPartyOrigin("https://kuracode-web-git-main-kuracodeofficial-3716.vercel.app")).toBe(false);
     expect(isAllowedFirstPartyOrigin("https://wefik.world")).toBe(false);
   });
 

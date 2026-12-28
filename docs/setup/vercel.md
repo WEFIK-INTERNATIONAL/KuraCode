@@ -1,16 +1,17 @@
 # Vercel
 
-Three projects build from this repository. A push to `main` deploys them.
+Two projects in the team `kuracodeofficial-3716` build from this repository. A push to `main` deploys them.
 
-| Project | Team | Root directory | Address | Node |
-| :--- | :--- | :--- | :--- | :--- |
-| `kuracode` | `wefik-plugin` | `packages/home` | `https://kuracode.wefik.world` | 24 |
-| `kuracode-api` | `kuracodeofficial-3716` | `packages/api` | `https://api.genioussonu.me`, `https://kuracode-api.vercel.app` | 22 |
-| `kuracode-web` | `kuracodeofficial-3716` | `packages/web` | `https://app.genioussonu.me` | 22 |
+| Project | Root directory | Addresses |
+| :--- | :--- | :--- |
+| `kuracode-web` | `packages/web` | `kuracode.wefik.world`. Before 0.11: `app.genioussonu.me`, `kuracode-web.vercel.app` |
+| `kuracode-api` | `packages/api` | `api-kuracode.wefik.world`, `kuracode-api.vercel.app`. Up to 0.10: `api.genioussonu.me` |
 
-Build commands, redirects and headers are in the `vercel.json` of each package. *Include files outside the root directory* has to be on for all three, because the packages share code.
+`kuracode-web` is the whole site. Its root is the folder of the web app because the project was made for that. `packages/web/vercel.json` builds `packages/home`, which takes the web app in, and is the map of every address, including what the old ones show.
 
-## Settings of `kuracode`
+Build commands, redirects and headers are in the `vercel.json` of each package, and the Node version is in `engines` of its `package.json`, so nothing of this has to be set in Vercel. *Include files outside the root directory* has to be on for both, because the packages share code.
+
+## Settings of `kuracode-web`
 
 They end up in public files. Never put a secret here.
 
@@ -45,7 +46,3 @@ These are needed. The rest is optional:
 A new setting takes effect with the next deployment.
 
 The build applies missing database migrations before the new code goes live. If one fails, the deployment fails and the version before stays online.
-
-## Settings of `kuracode-web`
-
-None are needed. The project only holds the page that hands libraries over to the new address (`packages/web/old-address`).

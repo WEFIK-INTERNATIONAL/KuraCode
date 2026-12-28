@@ -1,5 +1,5 @@
 /**
- * What is left at app.genioussonu.me. Browsers keep the two addresses apart, so a library can't be read
+ * What app.genioussonu.me shows (vercel.json). Browsers keep the two addresses apart, so a library can't be read
  * from the new one. This page opens the new one and hands it over, window to window: nothing is uploaded.
  * Whoever has nothing here is taken there at once. The other end is packages/web/src/pages/Moved.tsx.
  */
@@ -68,8 +68,10 @@ function show(parcel: Parcel): void {
   });
 }
 
+// The new address has this file too. There is nothing to bring along from there.
+if (location.origin === NEW_ADDRESS) leave();
 // Signing in used to end here. The answer is in the part after #, which only this page can pass on.
-if (/[#&](access_token|error)=/.test(location.hash)) location.replace(`${NEW_ADDRESS}/auth/callback${location.search}${location.hash}`);
+else if (/[#&](access_token|error)=/.test(location.hash)) location.replace(`${NEW_ADDRESS}/auth/callback${location.search}${location.hash}`);
 else {
   void pack(idbKv()).then(
     (parcel) => (isWaiting(parcel, Number(localStorage.getItem(DONE) ?? 0)) ? show(parcel) : leave()),

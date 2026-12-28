@@ -7,7 +7,7 @@ import { auth } from "./auth";
 import { idbKv } from "./idb";
 import { SignIn } from "./SignIn";
 
-/** The API answers on this very address: packages/home/vercel.json passes /api on to it. */
+/** The API answers on this very address: packages/web/vercel.json passes /api on to it. */
 export const API_BASE = location.origin;
 
 let host: LibraryHost | undefined;

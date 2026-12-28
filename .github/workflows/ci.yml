@@ -175,6 +175,7 @@ jobs:
       - name: What ships holds no secrets, test servers or repository links
         run: |
           node scripts/verify-client-secrets.ts
+          node scripts/verify-production-urls.ts
           node scripts/verify-shipped-clean.ts
 
       - name: Cache Playwright browsers (home)

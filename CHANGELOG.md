@@ -11,12 +11,16 @@ What people notice is in [docs/WHATS_NEW.md](docs/WHATS_NEW.md). Under the hood:
 ### Added
 
 - `packages/home` is the whole site at `kuracode.wefik.world`: the public pages, and the web app under `/app`,
-  `/s`, `/join`, `/device` and `/auth/callback`. `/api` is passed on to the API. `packages/home/vercel.json` has the map.
+  `/s`, `/join`, `/device` and `/auth/callback`. `/api` is passed on to the API. `packages/web/vercel.json` builds it
+  and has the map.
 - A new home page. Its demos run on the product's own clean-up, detection, credential check and search, and the
   build stops when the page would say something they don't do.
-- `packages/web/old-address`: what is left at `app.genioussonu.me`. It hands a library, its drafts and the sign-in
-  to `/moved` with `postMessage`. `receive` in `packages/ui/src/engine/carry.ts` merges what arrives.
-- `packages/test-fixtures/serve-site.mjs` serves a build by its own `vercel.json`, for the browser tests.
+- `packages/web/old-address`: what `app.genioussonu.me` shows, from the same deployment. It hands a library, its
+  drafts and the sign-in to `/moved` with `postMessage`. `receive` in `packages/ui/src/engine/carry.ts` merges what
+  arrives. Every other link there leads to the new address.
+- `packages/test-fixtures/serve-site.mjs` serves the site by the rules of `vercel.json`, for the browser tests.
+- `pnpm check:live` asks the live site for every address, and whether what is set by hand is there.
+- The sitemap is at `/sitemap.xml`.
 
 ### Changed
 
@@ -44,7 +48,7 @@ What people notice is in [docs/WHATS_NEW.md](docs/WHATS_NEW.md). Under the hood:
 ### Security
 
 - One content policy for the whole address: only its own scripts, none inside a page, no frames.
-- The API answers previews of our own Vercel team only. The pattern before also fitted projects of strangers.
+- The API no longer answers previews on Vercel. The pattern for them also fitted projects of strangers.
 
 ## [0.10.0] - 2026-12-24
 

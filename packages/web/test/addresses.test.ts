@@ -1,10 +1,15 @@
 /// <reference types="node" />
-import { readFileSync } from "node:fs";
+import { once } from "node:events";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { normalizeInvite } from "../src/pages/invite";
+// @ts-expect-error plain JavaScript
+import { serveSite } from "../../test-fixtures/serve-site.mjs";
 
 const read = (file: string) => readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
-const config = JSON.parse(read("packages/home/vercel.json"));
+const config = JSON.parse(read("packages/web/vercel.json"));
 
 describe("the app's place on the site", () => {
   it("is known at every address the app has", () => {
@@ -29,6 +34,39 @@ describe("the app's place on the site", () => {
     expect(rules["connect-src"]).toBe("'self' https://*.supabase.co wss://*.supabase.co");
     expect(rules["frame-ancestors"]).toBe("'none'");
     expect(rules["object-src"]).toBe("'none'");
+  });
+});
+
+/** Asks a small site under this name. The answer is where it leads, or the name of the file it shows. */
+async function answers(host: string | undefined, paths: string[]): Promise<string[]> {
+  const folder = mkdtempSync(`${tmpdir()}/kura-site-`);
+  mkdirSync(`${folder}/old-address`);
+  for (const file of ["index.html", "sw.js", "favicon.ico", "old-address/index.html", "old-address/main.js"]) writeFileSync(`${folder}/${file}`, file);
+  const server = serveSite(folder, { host }).listen(0, "localhost");
+  await once(server, "listening");
+  const base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  const found = await Promise.all(paths.map(async (path) => {
+    const r = await fetch(base + path, { redirect: "manual" });
+    return r.headers.has("location") ? `${r.status} ${r.headers.get("location")}` : r.text();
+  }));
+  server.close();
+  return found;
+}
+
+describe("the addresses the app had before", () => {
+  it.each(["app.genioussonu.me", "kuracode-web.vercel.app"])("%s lets people bring their library along and leads here for the rest", async (host) => {
+    expect(await answers(host, ["/", "/old-address", "/old-address/main.js", "/sw.js", "/favicon.ico"])).toEqual(["307 /old-address", "old-address/index.html", "old-address/main.js", "sw.js", "favicon.ico"]);
+    expect(await answers(host, ["/s/ABCD-EFGH-JKMN", "/device?code=ABCD-EFGH", "/auth/callback", "/docs/a/b"])).toEqual(
+      ["/s/ABCD-EFGH-JKMN", "/device?code=ABCD-EFGH", "/auth/callback", "/docs/a/b"].map((path) => `308 https://kuracode.wefik.world${path}`)
+    );
+  });
+
+  it("change nothing at the new one", async () => {
+    expect(await answers(undefined, ["/", "/docs/a/b"])).toEqual(["index.html", "308 /docs"]);
+  });
+
+  it("give every page one address", async () => {
+    expect(await answers(undefined, ["/index.html?a=1", "/docs.html", "/app/", "/old-address/index.html"])).toEqual(["308 /?a=1", "308 /docs", "308 /app", "308 /old-address"]);
   });
 });
 

@@ -237,6 +237,15 @@ test("the app next door installs for offline use, and pages say so when there is
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Free and Pro/);
 });
 
+test("the worker of the app that was at this address before 0.11 goes away, with its copy", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await (await caches.open("kuracode-old")).put("/", new Response("the old app"));
+    await navigator.serviceWorker.register("/sw.js"); // its name then, and what a browser that has it asks for
+  });
+  await expect.poll(() => page.evaluate(async () => [...(await navigator.serviceWorker.getRegistrations()), ...(await caches.keys())].length)).toBe(0);
+});
+
 test("content below the fold is focusable before it animates in", async ({ page }) => {
   await page.goto("/");
   const question = page.locator("#faq summary").first();

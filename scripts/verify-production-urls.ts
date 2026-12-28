@@ -69,9 +69,8 @@ function scanDirectory(dir: string, failures: string[]) {
 console.info("\n=== KuraCode Production URL & Host Integrity Scan ===");
 
 const failures: string[] = [];
-scanDirectory(path.join(root, "packages/extension/.output"), failures);
-scanDirectory(path.join(root, "packages/web/dist"), failures);
-scanDirectory(path.join(root, "packages/web/old-address/dist"), failures);
+// The app twice: as `pnpm build` makes it, and as the site ships it.
+for (const dir of ["packages/extension/.output", "packages/web/dist", "packages/home/public/app", "packages/home/public/old-address"]) scanDirectory(path.join(root, dir), failures);
 
 if (failures.length > 0) {
   console.error("  ✗ [FAIL] Production URL integrity check failed:");
