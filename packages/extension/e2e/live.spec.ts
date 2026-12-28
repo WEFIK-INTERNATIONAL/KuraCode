@@ -2,9 +2,7 @@
 import type { Browser, BrowserContext, Page, Worker } from "@playwright/test";
 import { chromium, test as base } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { getPersonalWorkspaceId } from "@kuracode/config/hash";
 import { LOCAL, dismissWelcome, expect, launch, pressCapture, workerOf } from "./extension";
 // @ts-expect-error plain JavaScript
 import { ANON_KEY, URLS, startLiveStack } from "../../test-fixtures/live-stack.mjs";
@@ -19,8 +17,7 @@ base.beforeAll(async () => {
   base.setTimeout(90_000);
   // Both clients are built to talk to this machine, next to the real builds.
   run("packages/extension", ["build.mjs"], { KURA_TEST_API: URLS.web, KURA_TEST_APP: URLS.web, KURA_OUT: `${LOCAL}extension` });
-  run("packages/web", ["node_modules/vite/bin/vite.js", "build", "--outDir", `${LOCAL}site/app`, "--emptyOutDir"], { VITE_PUBLIC_SUPABASE_URL: URLS.supabase, VITE_PUBLIC_SUPABASE_ANON_KEY: ANON_KEY, VITE_OLD_APP_URL: URLS.old });
-  run("packages/web", ["old-address/build.mjs"], { KURA_TEST_APP: URLS.web, KURA_TEST_OLD: URLS.old, KURA_OUT: `${LOCAL}site` });
+  run("packages/web", ["node_modules/vite/bin/vite.js", "build", "--outDir", `${LOCAL}site/app`, "--emptyOutDir"], { VITE_PUBLIC_SUPABASE_URL: URLS.supabase, VITE_PUBLIC_SUPABASE_ANON_KEY: ANON_KEY });
   stack = await startLiveStack({ site: `${LOCAL}site` });
   const executablePath = process.env.KURA_E2E_CHROMIUM || process.env.CHROME_PATH;
   browser = await chromium.launch(executablePath ? { executablePath } : {});
@@ -272,119 +269,4 @@ test("a phone gets the whole thing in one column", async ({ web, someone }) => {
   await page.getByRole("button", { name: "Back to the list" }).click();
   await expect(row(page, "On the phone")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-});
-
-// ---- From the app's old address -----------------------------------------------------------------------------------
-
-/** Snippets by their titles, as that library stored them for `who`. */
-const kept = (who: string, titles: Record<string, object>) => Object.fromEntries(Object.entries(titles).map(([title, more]) => {
-  const id = crypto.randomUUID();
-  return [`kura/${who}/s/${id}`, { id, workspaceId: "ws_personal", title, code: `code of ${title}`, language: "bash", tags: [], note: "", pinned: false, domain: "", sourceUrl: "", pageTitle: "", heading: "", licenseHint: "", origin: "paste", createdAt: 1_798_000_000_000, updatedAt: 1_798_000_000_000, deletedAt: null, localOnly: null, dirty: true, ...more }];
-}));
-/** Puts a library where the app kept it at its old address. sw.js is a page there that doesn't lead anywhere. */
-async function keptThere(page: Page, records: Record<string, unknown>, local: Record<string, string> = {}, address = URLS.old): Promise<void> {
-  await page.goto(`${address}/sw.js`);
-  await page.evaluate(async ([rows, entries]) => {
-    for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    await new Promise<void>((done, failed) => {
-      const request = indexedDB.open("kuracode", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("kv");
-      request.onerror = () => failed(request.error);
-      request.onsuccess = () => {
-        const tx = request.result.transaction("kv", "readwrite");
-        for (const [key, value] of Object.entries(rows)) tx.objectStore("kv").put(value, key);
-        tx.oncomplete = () => (request.result.close(), done());
-      };
-    });
-  }, [records, local] as const);
-}
-/** Presses the button there and returns the page that opens here. */
-async function takeAlong(page: Page): Promise<Page> {
-  await page.goto(URLS.old);
-  const opened = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Take everything along" }).click();
-  const here = await opened;
-  await expect(here.getByRole("heading", { name: "Your library is here" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Everything has arrived" })).toBeVisible();
-  return here;
-}
-
-test("a library without an account comes along from the old address", async ({ web }) => {
-  const page = await web(null);
-  await keptThere(page, {
-    "kura/owner": null, "kura/prefs": { theme: "light" }, "kura/local/w/w1": { id: "w1", name: "Client work", isPersonal: false, role: "owner", shared: false, memberCount: 1, createdAt: 1, updatedAt: 1, deletedAt: null, dirty: true },
-    ...kept("local", { Deploy: {}, Backup: { workspaceId: "w1" }, "Thrown away": { deletedAt: Date.now() } }),
-  }, { "kura:draft": JSON.stringify({ code: "half finished" }) });
-  await page.goto(URLS.old);
-  await expect(page.getByText("The 2 snippets you kept in this browser come with you.")).toBeVisible();
-  const here = await takeAlong(page);
-  await expect(here.getByText("2 snippets came along from the old address.")).toBeVisible();
-  await here.getByRole("link", { name: "Open your library" }).click();
-  await expect(row(here, "Deploy")).toBeVisible();
-  expect(await here.evaluate(() => localStorage.getItem("kura:draft"))).toContain("half finished");
-  await here.getByRole("button", { name: /^Workspace:/ }).click();
-  await here.getByRole("menuitemradio", { name: /Client work/ }).or(here.getByRole("menuitem", { name: /Client work/ })).first().click();
-  await expect(row(here, "Backup")).toBeVisible();
-  // From now on the old address only forwards.
-  await page.goto(URLS.old);
-  await page.waitForURL(`${URLS.web}/app`);
-  await expect(row(page, "Backup")).toBeVisible();
-});
-
-test("somebody who was signed in there still is, with what was never uploaded", async ({ web, someone }) => {
-  const me = someone();
-  const session = stack.supabase.signIn(me, "person");
-  const personal = { workspaceId: getPersonalWorkspaceId(session.user.id) };
-  const page = await web(null);
-  await keptThere(page, { "kura/owner": { id: session.user.id, name: "person", email: me }, ...kept(session.user.id, { "On the train": personal, Token: { ...personal, localOnly: "secret" } }) }, { "sb-localhost-auth-token": JSON.stringify(session) });
-  const here = await takeAlong(page);
-  await here.getByRole("link", { name: "Open your library" }).click();
-  await isLive(here);
-  await expect(row(here, "Token")).toBeVisible();
-  await expect(row(await web(me), "On the train")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("sb-localhost-auth-token"))).toBeNull();
-});
-
-test("a library from before 0.10 comes along too, next to what is here already", async ({ web }) => {
-  const page = await web(null);
-  await add(page, "echo here", "Made here");
-  await keptThere(page, {}, { kuracode_snippets: JSON.stringify([{ id: "x", title: "From long ago", code: "ls -la", language: "bash", tags: [], collection: "shell", workspaceId: "ws_personal", createdAt: 5, updatedAt: 6, deletedAt: null }]) });
-  const here = await takeAlong(page);
-  await here.getByRole("link", { name: "Open your library" }).click();
-  await expect(row(here, "From long ago")).toBeVisible();
-  await expect(row(here, "Made here")).toBeVisible();
-});
-
-test("from an address that can't hand it over, a library goes along as a file", async ({ web }) => {
-  const other = URLS.old.replace("localhost", "other.localhost"); // like kuracode-web.vercel.app: the same page, another address
-  const page = await web(null);
-  await keptThere(page, kept("local", { Deploy: {}, "Thrown away": { deletedAt: Date.now() } }), {}, other);
-  await page.goto(other);
-  await expect(page.getByText("Save the snippet you kept in this browser as a file.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Take everything along" })).toHaveCount(0);
-  const saving = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Save it as a file" }).click();
-  const file = await (await saving).path();
-  await page.getByRole("link", { name: "kuracode.wefik.world" }).click();
-  await page.waitForURL(`${URLS.web}/app`);
-  await page.getByRole("button", { name: "Import" }).first().click();
-  await page.locator('input[type="file"]').setInputFiles({ name: "kuracode-library.json", mimeType: "application/json", buffer: readFileSync(file) });
-  await page.getByRole("dialog").getByRole("button", { name: /^Import/ }).last().click();
-  await expect(row(page, "Deploy")).toBeVisible();
-  await expect(page.locator("[data-row]")).toHaveCount(1);
-});
-
-test("whoever kept nothing at the old address is taken straight here", async ({ web, someone }) => {
-  const page = await web(null);
-  await page.goto(URLS.old);
-  await page.waitForURL(`${URLS.web}/app`);
-  await page.goto(`${URLS.old}/s/ABCD-EFGH-JKMN`);
-  await page.waitForURL(`${URLS.web}/s/ABCD-EFGH-JKMN`);
-  await page.goto(`${URLS.old}/device?code=ABCD-EFGH`);
-  await page.waitForURL(`${URLS.web}/device?code=ABCD-EFGH`);
-  // Signing in can still end there, while Supabase only knows the old address.
-  const { access_token, refresh_token } = stack.supabase.signIn(someone(), "person");
-  await page.goto(`${URLS.old}/auth/callback#access_token=${access_token}&refresh_token=${refresh_token}&expires_in=3600&token_type=bearer`);
-  await page.waitForURL(`${URLS.web}/app`);
-  await isLive(page);
 });

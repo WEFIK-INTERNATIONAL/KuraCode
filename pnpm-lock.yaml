@@ -478,9 +478,6 @@ importers:
       '@vitest/browser':
         specifier: ^5.1.2
         version: 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

@@ -509,3 +509,12 @@ parameter instead of inlining it.
   3. Clients go on calling `/api` on the site (#36). The server's own name is for checks. The site passes `/api` on to `kuracode-api.vercel.app`, because that way was measured: the server sees the visitor's address, which the rate limits need.
   4. Previews on Vercel may not call the API any more. Nobody can sign in there, because Supabase doesn't know their addresses.
 - Consequence: Giving up `app.genioussonu.me` means removing that name, never deleting the project. The project `kuracode` is no longer used.
+
+## #38 No old addresses
+
+- Date: 2026-12-28 | Status: accepted, replaces #36.3 and #37.2
+- Context: app.genioussonu.me and api.genioussonu.me were to stay for a while, for libraries kept there without an account and for extensions up to 0.10. The owner gives up everything at genioussonu.me and wants kuracode.wefik.world to stand on its own.
+- Decision:
+  1. The hand-over page, `/moved` and the code that merged a library from another address are gone. `kuracode-web.vercel.app` leads to the site.
+  2. A setting on the server can only name a server on the same machine (`packages/config/src/urls.ts`). A leftover `APP_BASE_URL` can't put a dead address into links.
+- Consequence: A library kept without an account at the old address can't be brought over. Extensions up to 0.10 work on the device and sync again after an update. Their sign-ins go on being sent to api.genioussonu.me and expire by January 27, 2027, so the domain shouldn't change hands before that.

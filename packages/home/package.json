@@ -6,7 +6,7 @@
   "description": "kuracode.wefik.world: the public pages (Astro, static) with the web app of packages/web under /app.",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-downloads.mjs && node scripts/brand-kit.mjs && pnpm --filter @kuracode/web build --outDir ../home/public/app --emptyOutDir && node ../web/old-address/build.mjs",
+    "prebuild": "node scripts/fetch-downloads.mjs && node scripts/brand-kit.mjs && pnpm --filter @kuracode/web build --outDir ../home/public/app --emptyOutDir",
     "build": "astro build && node ../../scripts/verify-client-secrets.ts",
     "preview": "node ../test-fixtures/serve-site.mjs dist 4321",
     "shots": "node scripts/product-shots.mjs",

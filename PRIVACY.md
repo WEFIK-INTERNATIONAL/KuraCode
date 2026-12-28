@@ -15,8 +15,6 @@ KuraCode is made and run by Wefik (SK SAHINUR ISLAM, Kolkata, India). Write to [
 
 The extension keeps your snippets, workspaces and settings in the browser's extension storage (`chrome.storage.local`). The web app keeps them in your browser's site storage (IndexedDB and local storage). Nobody but you can read them there.
 
-The web app was at `app.genioussonu.me` before. If you kept a library there, that page offers to bring it along. Your browser then hands it over directly from the old address to the new one, including your sign-in. Nothing is uploaded, and the copy at the old address stays until you clear it.
-
 For every snippet KuraCode stores the code, its title, language, tags and note, when you saved and changed it, and where it came from: the site, the page's address and title, and the nearest heading. The extension's settings can leave out the page's address and title.
 
 KuraCode reads a page only to find code blocks and to save what you ask it to. It never records your browsing, and it reads your clipboard only when you press Paste.

@@ -5,7 +5,7 @@ rendered to plain HTML at build time: home, download, guide, pricing, comparison
 permissions, security, support, about, the brand kit and a page to try the extension on.
 
 The web app (packages/web) is built into `public/app` as part of the site's `prebuild` step and served under `/app`.
-The routes `/s`, `/s/:id`, `/join/:code`, `/device`, `/auth/callback` and `/moved` are rewritten to `/app` by
+The routes `/s`, `/s/:id`, `/join/:code`, `/device` and `/auth/callback` are rewritten to `/app` by
 `packages/web/vercel.json`, so the site and the app share one origin. The API lives at `/api/*` on the same origin, passed on
 to the API server by a rewrite.
 
@@ -21,7 +21,7 @@ Run from this folder, or from the repo root with `pnpm --filter @kuracode/home <
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Local dev server at http://localhost:4321 |
-| `pnpm build` | Runs `prebuild`: fetches and checksum-verifies the release zips, runs brand-kit.mjs, builds packages/web into `public/app` and the page for its old addresses into `public/old-address`; then builds the Astro site to `dist/` |
+| `pnpm build` | Runs `prebuild`: fetches and checksum-verifies the release zips, runs brand-kit.mjs, builds packages/web into `public/app`; then builds the Astro site to `dist/` |
 | `pnpm preview` | Serves `dist/` at http://localhost:4321 |
 | `pnpm test` | Unit tests: site facts, SEO helpers, comparison data |
 | `pnpm test:build` | Checks the built site: metadata on every page, one `h1`, links, banned phrases, sitemap, robots, `security.txt`, download checksums, social card |
@@ -34,8 +34,8 @@ Browser tests on a machine without Playwright's bundled browser:
 
 The project is `kuracode-web`, and its root is `packages/web`. `packages/web/vercel.json` runs this package's build
 and is the map of all addresses: clean URLs, a strict Content-Security-Policy (`script-src 'self'`), long cache on
-fingerprinted assets, the service worker's scope header, redirects from older paths, `/api/*` passed on to the
-server, and what the app's old addresses show. The browser tests serve `dist/` by the same file. Projects, names and
+fingerprinted assets, the service worker's scope header, redirects from older paths, and `/api/*` passed on to
+the server. The browser tests serve `dist/` by the same file. Projects, names and
 settings: [docs/setup/vercel.md](../../docs/setup/vercel.md).
 
 ### Environment variables

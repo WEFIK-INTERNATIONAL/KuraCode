@@ -5,7 +5,6 @@ const Library = lazy(() => import("./pages/Library"));
 const Shared = lazy(() => import("./pages/Shared"));
 const Device = lazy(() => import("./pages/Device"));
 const Callback = lazy(() => import("./pages/Callback"));
-const Moved = lazy(() => import("./pages/Moved"));
 const Offline = lazy(() => import("./pages/Offline"));
 
 const clean = (path: string): string => path.replace(/\/+$/, "") || "/";
@@ -18,7 +17,6 @@ function route(path: string, navigate: (to: string, replace?: boolean) => void):
   if (first === "join" && second && !rest.length) return ["Join a workspace", <Library action={{ kind: "join", code: normalizeInvite(second) }} />];
   if (path === "/device") return ["Connect the extension", <Device />];
   if (path === "/auth/callback") return ["Signing in", <Callback onNavigate={navigate} />];
-  if (path === "/moved") return ["Bring your library along", <Moved />];
   // The service worker answers with the app when there is no network for a page of the site.
   return ["You're offline", <Offline />];
 }

@@ -40,7 +40,7 @@ Paths are below `packages/` unless they start with `scripts/`.
 | SHARE-1 | A link that carries the code, free and without a server | TESTED | `config/src/share-link.ts`<br>`web/src/pages/Shared.tsx` | `config/test/share-link.test.ts`<br>`extension/e2e/live.spec.ts` |
 | SHARE-2 | A picture of a snippet | TESTED | `ui/src/picture.ts` | `extension/e2e/library.spec.ts` |
 | MOVE-1 | Import from KuraCode, VS Code, Markdown and code files; export as JSON or Markdown | TESTED | `ui/src/transfer.ts` | `ui/test/transfer.test.ts`<br>`extension/e2e/library.spec.ts` |
-| MOVE-2 | Libraries of older versions move over complete | TESTED | `ui/src/engine/records.ts`<br>`extension/src/shared/store.ts`<br>`web/src/host/idb.ts` | `ui/test/engine.test.ts`<br>`extension/test/store.test.ts`<br>`web/test/old-library.test.ts`<br>`extension/e2e/upgrade.spec.ts`<br>`extension/e2e/live.spec.ts` |
+| MOVE-2 | Libraries of older versions move over complete | TESTED | `ui/src/engine/records.ts`<br>`extension/src/shared/store.ts` | `ui/test/engine.test.ts`<br>`extension/test/store.test.ts`<br>`extension/e2e/upgrade.spec.ts` |
 | PRIV-1 | All of the above offline and without an account | TESTED | `ui/src/engine/index.ts`<br>`web/src/sw.js` | `ui/test/engine.test.ts`<br>`extension/e2e/library.spec.ts` |
 | PRIV-2 | Anything that looks like a credential stays on the device | TESTED | `config/src/secret-scanner.ts`<br>`ui/src/engine/index.ts` | `ui/test/engine.test.ts`<br>`ui/test/engine.live.test.ts`<br>`extension/e2e/library.spec.ts` |
 | FOX-1 | All of it in Firefox too, with Firefox's own question before anything is uploaded | TESTED | `extension/manifest.firefox.json`<br>`extension/src/shared/session.ts` | `extension/e2e/firefox.mjs` |

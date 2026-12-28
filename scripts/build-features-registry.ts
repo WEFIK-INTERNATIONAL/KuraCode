@@ -63,7 +63,7 @@ const SECTIONS: Record<string, Feature[]> = {
     built("SHARE-1", "A link that carries the code, free and without a server", [`${CONFIG}/src/share-link.ts`, `${WEB}/src/pages/Shared.tsx`], [`${CONFIG}/test/share-link.test.ts`, ...e2e("live")]),
     built("SHARE-2", "A picture of a snippet", [`${UI}/src/picture.ts`], e2e("library")),
     built("MOVE-1", "Import from KuraCode, VS Code, Markdown and code files; export as JSON or Markdown", [`${UI}/src/transfer.ts`], [`${UI}/test/transfer.test.ts`, ...e2e("library")]),
-    built("MOVE-2", "Libraries of older versions move over complete", [`${UI}/src/engine/records.ts`, `${EXT}/src/shared/store.ts`, `${WEB}/src/host/idb.ts`], [`${UI}/test/engine.test.ts`, `${EXT}/test/store.test.ts`, `${WEB}/test/old-library.test.ts`, ...e2e("upgrade", "live")]),
+    built("MOVE-2", "Libraries of older versions move over complete", [`${UI}/src/engine/records.ts`, `${EXT}/src/shared/store.ts`], [`${UI}/test/engine.test.ts`, `${EXT}/test/store.test.ts`, ...e2e("upgrade")]),
     built("PRIV-1", "All of the above offline and without an account", [ENGINE, `${WEB}/src/sw.js`], [`${UI}/test/engine.test.ts`, ...e2e("library")]),
     built("PRIV-2", "Anything that looks like a credential stays on the device", [`${CONFIG}/src/secret-scanner.ts`, ENGINE], [`${UI}/test/engine.test.ts`, LIVE_TESTS, ...e2e("library")]),
     built("FOX-1", "All of it in Firefox too, with Firefox's own question before anything is uploaded", [`${EXT}/manifest.firefox.json`, `${EXT}/src/shared/session.ts`], [`${EXT}/e2e/firefox.mjs`]),

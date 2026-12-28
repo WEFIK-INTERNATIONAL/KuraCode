@@ -5549,13 +5549,13 @@ import { randomUUID as randomUUID2 } from "node:crypto";
 // ../config/src/urls.ts
 var SUPPORT_EMAIL = "info@wefik.in";
 var SITE_URL = "https://kuracode.wefik.world";
-var OLD_APP_URL = "https://app.genioussonu.me";
-function setting(fallback, ...names) {
-  const env = globalThis.process?.env ?? {};
-  return names.map((name) => env[name]?.replace(/\/$/, "")).find((value) => value && value !== OLD_APP_URL) ?? fallback;
+var LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+function setting(fallback, name) {
+  const value = globalThis.process?.env?.[name]?.replace(/\/$/, "");
+  return value && LOCAL.test(value) ? value : fallback;
 }
 function getAppUrls() {
-  const app = setting(SITE_URL, "APP_BASE_URL", "PUBLIC_APP_URL");
+  const app = setting(SITE_URL, "APP_BASE_URL");
   return {
     appBaseUrl: app,
     /** /api on the site is passed on to the server (packages/web/vercel.json), wherever that runs. */
@@ -5570,9 +5570,7 @@ function getAppUrls() {
 
 // ../config/src/origins.ts
 function isAllowedFirstPartyOrigin(origin) {
-  if (!origin) return false;
-  return [getAppUrls().appBaseUrl, SITE_URL, OLD_APP_URL].includes(origin) || // the old one: tabs that were open there when the app moved
-  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  return origin === SITE_URL || LOCAL.test(origin ?? "");
 }
 function isAllowedDeviceAuthOrigin(origin) {
   if (!origin) return false;

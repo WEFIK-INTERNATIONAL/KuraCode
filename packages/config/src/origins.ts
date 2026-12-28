@@ -2,15 +2,11 @@
  * Which pages and extensions may call the API from a browser. Requests carry a token, never a cookie,
  * so this keeps other sites out of the way and isn't what protects an account.
  */
-import { OLD_APP_URL, SITE_URL, getAppUrls } from "./urls.ts";
+import { LOCAL, SITE_URL } from "./urls.ts";
 
 /** Our own pages, and a server on this machine. Previews on Vercel only show: nobody can sign in there. */
 export function isAllowedFirstPartyOrigin(origin: string | undefined): boolean {
-  if (!origin) return false;
-  return (
-    [getAppUrls().appBaseUrl, SITE_URL, OLD_APP_URL].includes(origin) || // the old one: tabs that were open there when the app moved
-    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-  );
+  return origin === SITE_URL || LOCAL.test(origin ?? "");
 }
 
 /** Our own pages and browser extensions. Every installation in Firefox has an address of its own, so any extension may ask. */

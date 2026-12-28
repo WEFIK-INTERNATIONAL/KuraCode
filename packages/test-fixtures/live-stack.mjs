@@ -15,8 +15,8 @@ import { fileURLToPath } from "node:url";
 import { serveSite } from "./serve-site.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-export const PORTS = { supabase: 8941, api: 8942, web: 8943, old: 8944 };
-export const URLS = { supabase: `http://localhost:${PORTS.supabase}`, api: `http://localhost:${PORTS.api}`, web: `http://localhost:${PORTS.web}`, old: `http://localhost:${PORTS.old}` };
+export const PORTS = { supabase: 8941, api: 8942, web: 8943 };
+export const URLS = { supabase: `http://localhost:${PORTS.supabase}`, api: `http://localhost:${PORTS.api}`, web: `http://localhost:${PORTS.web}` };
 export const ANON_KEY = "test-anon-key";
 
 const listen = (server, port) => new Promise((resolve, reject) => server.once("error", reject).listen(port, "localhost", resolve));
@@ -122,8 +122,7 @@ function fakeSupabase() {
 }
 
 /**
- * Starts all of it. `site` is a folder with the web app, built with URLS above, under app/, and with the page for
- * the app's old address if that is needed. Leave it out to do without.
+ * Starts all of it. `site` is a folder with the web app, built with URLS above, under app/. Leave it out to do without.
  */
 export async function startLiveStack({ site, apiEnv = {} } = {}) {
   const supabase = fakeSupabase();
@@ -131,8 +130,6 @@ export async function startLiveStack({ site, apiEnv = {} } = {}) {
   const swap = (value) => value.replace("https://*.supabase.co", URLS.supabase).replace("wss://*.supabase.co", URLS.supabase.replace("http", "ws"));
   const web = site ? serveSite(site, { api: URLS.api, swap }) : null;
   if (web) await listen(web, PORTS.web);
-  const before = site ? serveSite(site, { host: "app.genioussonu.me", swap: (value) => value.replace("https://kuracode.wefik.world", URLS.web) }) : null;
-  if (before) await listen(before, PORTS.old);
 
   let log = "";
   const api = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", "packages/api/src/server.ts"], {
@@ -155,7 +152,7 @@ export async function startLiveStack({ site, apiEnv = {} } = {}) {
       await gone;
       clearTimeout(force);
     }
-    for (const s of [supabase.server, web, before]) {
+    for (const s of [supabase.server, web]) {
       s?.closeAllConnections?.();
       await new Promise((r) => (s ? s.close(r) : r()));
     }

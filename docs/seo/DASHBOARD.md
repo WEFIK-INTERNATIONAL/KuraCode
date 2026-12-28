@@ -17,7 +17,7 @@ Sitemap is at `https://kuracode.wefik.world/sitemap.xml`.
 
 ### Core Metrics (Baseline — not measured, site not yet indexed at kuracode.wefik.world)
 - **Total Indexable Canonical Routes:** 14 (`/`, `/download`, `/docs`, `/pricing`, `/changelog`, `/compare`, `/demo`, `/support`, `/privacy`, `/permissions`, `/security`, `/terms`, `/about`, `/asset-library`)
-- **Total Excluded Utility Routes:** 7 (`/app`, `/s`, `/s/:id`, `/join/:code`, `/device`, `/auth/callback`, `/moved`)
+- **Total Excluded Utility Routes:** 6 (`/app`, `/s`, `/s/:id`, `/join/:code`, `/device`, `/auth/callback`)
 - **Organic Impressions (30-day):** not measured (awaiting GSC access)
 - **Organic Clicks (30-day):** not measured
 - **Average CTR:** not measured

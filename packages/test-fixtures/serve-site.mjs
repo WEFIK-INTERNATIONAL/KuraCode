@@ -52,9 +52,9 @@ function compile(source) {
 const fill = (destination, values) => destination.replace(/:(\w+)[*+]?/g, (all, name) => values[name] ?? all);
 
 /**
- * `host` is the name it answers as: the old addresses get something else. `api` answers what goes on to the API;
- * without it that part of the site is missing. `swap` changes addresses in headers and redirects, for stand-ins
- * on this machine.
+ * `host` is the name it answers as, because some rules count for one name only. `api` answers what goes on to the
+ * API; without it that part of the site is missing. `swap` changes addresses in headers and redirects, for
+ * stand-ins on this machine.
  */
 export function serveSite(dist, { host = "kuracode.wefik.world", api, swap = (value) => value } = {}) {
   const { redirects, rewrites, headers } = JSON.parse(readFileSync(new URL("../web/vercel.json", import.meta.url), "utf8"));

@@ -4,6 +4,21 @@ All notable changes to KuraCode will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- The addresses at `genioussonu.me`: the hand-over page, `/moved`, `receive` in the engine, and the rules for them in
+  `packages/web/vercel.json`. Extensions up to 0.10 can't reach the API any more and work on the device until they are
+  updated.
+- The diagnosis scripts for that domain (`scripts/reproduce-*`), and the package source the unreleased desktop app
+  would have added there.
+
+### Changed
+
+- `kuracode-web.vercel.app` leads to the site.
+- `APP_BASE_URL` and `API_BASE_URL` count only when they name a server on the same machine.
+
 ## [0.11.0] - 2026-12-28
 
 What people notice is in [docs/WHATS_NEW.md](docs/WHATS_NEW.md). Under the hood:

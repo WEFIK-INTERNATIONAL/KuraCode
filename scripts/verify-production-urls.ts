@@ -16,7 +16,6 @@ const root = path.resolve(__dirname, "..");
 
 const ALLOWED_HOSTS = new Set([
   "kuracode.wefik.world",
-  "app.genioussonu.me", // where libraries come over from
   "iirewsgozaaznncczqba.supabase.co",
   "accounts.google.com",
   "github.com",
@@ -70,7 +69,7 @@ console.info("\n=== KuraCode Production URL & Host Integrity Scan ===");
 
 const failures: string[] = [];
 // The app twice: as `pnpm build` makes it, and as the site ships it.
-for (const dir of ["packages/extension/.output", "packages/web/dist", "packages/home/public/app", "packages/home/public/old-address"]) scanDirectory(path.join(root, dir), failures);
+for (const dir of ["packages/extension/.output", "packages/web/dist", "packages/home/public/app"]) scanDirectory(path.join(root, dir), failures);
 
 if (failures.length > 0) {
   console.error("  ✗ [FAIL] Production URL integrity check failed:");

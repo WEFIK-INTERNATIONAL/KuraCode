@@ -2,6 +2,16 @@
 
 The parts of each version that you will notice.
 
+## 0.11.1
+
+The web app runs this version already. The extension follows with its next release.
+
+- **Please update the extension.** Versions up to 0.10 can't sync any more, because the server moved to
+  kuracode.wefik.world too. Put the new version into the same folder, and your snippets stay.
+  [How to update](/download#update)
+- **Links and invitations from before 0.11** still work. Only the start of the address has changed, to
+  kuracode.wefik.world. The rest is the same.
+
 ## 0.11
 
 December 28, 2026
@@ -9,21 +19,13 @@ December 28, 2026
 ### New
 
 - **One address for everything.** [kuracode.wefik.world](https://kuracode.wefik.world) has the web app, the
-  guide, the downloads and shared links. Old links lead there by themselves.
+  guide, the downloads and shared links. If you had installed or bookmarked the web app, do that again there.
 - **Try it before you install it.** On the home page you can save from sample pages, search a small library,
   and watch a change travel between two browsers.
 - **Cleaner code.** Line numbers also go from code with empty lines in it. Before, they were saved along.
 - **Deleting your account is final.** It also removes your name and email address from the sign-in service and
   signs you out in every browser. In 0.10 a browser with changes still waiting could fill the account again. If
   you deleted yours with that version, sign in once more and delete it again.
-
-### If you used app.genioussonu.me
-
-- Open it once more in the browser that has your snippets and press *Take everything along*. Your browser
-  hands them over directly. Nothing is uploaded, and the copy there stays.
-- If you had installed the web app or bookmarked it, do that again at the new address.
-- The extension keeps its own library, so there is nothing to bring along. [Update](/download#update) it, so that
-  it syncs through the new address.
 
 ## 0.10
 

@@ -59,7 +59,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/web/src/sw.js", "packages/web/old-address/sw.js"],
+    files: ["packages/web/src/sw.js"],
     languageOptions: { globals: { ...globals.serviceworker, __FILES__: "readonly" } },
   },
   {

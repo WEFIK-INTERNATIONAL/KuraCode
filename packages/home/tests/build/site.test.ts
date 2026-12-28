@@ -183,19 +183,11 @@ describe("whole site", () => {
     expect(app).toMatch(/<script type="module" crossorigin src="\/app\/assets\//);
     expect(app).toContain('content="noindex"');
     for (const [, path] of app.matchAll(/(?:href|src)="(\/[^"]+)"/g)) expect(existsSync(join(DIST, path)), path).toBe(true);
-    expect(VERCEL.rewrites.filter((r: { destination: string }) => r.destination === "/app").map((r: { source: string }) => r.source)).toEqual(["/s", "/s/:id", "/join/:code", "/device", "/auth/callback", "/moved"]);
+    expect(VERCEL.rewrites.filter((r: { destination: string }) => r.destination === "/app").map((r: { source: string }) => r.source)).toEqual(["/s", "/s/:id", "/join/:code", "/device", "/auth/callback"]);
     expect(readFileSync(join(DIST, "app/sw.js"), "utf8")).toContain('["/app","/app/assets/');
     const installed = JSON.parse(readFileSync(join(DIST, "site.webmanifest"), "utf8"));
     expect(installed.start_url).toBe("/app");
     for (const icon of installed.icons) expect(existsSync(join(DIST, icon.src)), icon.src).toBe(true);
-  });
-
-  it("holds the page for the old addresses, out of search results", () => {
-    const page = readFileSync(join(DIST, "old-address/index.html"), "utf8");
-    expect(page).toContain('content="noindex"');
-    const files = [...page.matchAll(/(?:href|src)="(\/[^"]+)"/g), ...readFileSync(join(DIST, "old-address/style.css"), "utf8").matchAll(/url\("?([^")]+)/g)].map(([, f]) => (f.startsWith("/") ? f : `old-address/${f}`));
-    expect(files.length).toBeGreaterThanOrEqual(5);
-    for (const file of [...files, "sw.js"]) expect(existsSync(join(DIST, file)), file).toBe(true);
   });
 });
 

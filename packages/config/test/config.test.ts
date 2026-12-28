@@ -27,9 +27,11 @@ describe("addresses", () => {
     expect(getAppUrls().shareUrl("a")).toBe("http://localhost:5173/s/a");
   });
 
-  it("no longer follow a setting that names the address the app had before", () => {
-    process.env.APP_BASE_URL = "https://app.genioussonu.me/";
-    expect(getAppUrls().shareUrl("a")).toBe("https://kuracode.wefik.world/s/a");
+  it("don't let a setting send people anywhere else", () => {
+    for (const elsewhere of ["https://app.example.com/", "http://localhost.example.com", "https://kuracode.wefik.world.example.com"]) {
+      process.env.APP_BASE_URL = process.env.API_BASE_URL = elsewhere;
+      expect(getAppUrls()).toMatchObject({ appBaseUrl: "https://kuracode.wefik.world", apiBaseUrl: "https://kuracode.wefik.world" });
+    }
   });
 });
 

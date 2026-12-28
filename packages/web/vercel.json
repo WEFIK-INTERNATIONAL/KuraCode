@@ -7,16 +7,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/", "has": [{ "type": "host", "value": "app.genioussonu.me" }], "destination": "/old-address", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "kuracode-web.vercel.app" }], "destination": "/old-address", "permanent": false },
     {
-      "source": "/:path((?!old-address|sw\\.js$|favicon\\.ico$).+)",
-      "has": [{ "type": "host", "value": "app.genioussonu.me" }],
-      "destination": "https://kuracode.wefik.world/:path",
-      "permanent": true
-    },
-    {
-      "source": "/:path((?!old-address|sw\\.js$|favicon\\.ico$).+)",
+      "source": "/:path(.*)",
       "has": [{ "type": "host", "value": "kuracode-web.vercel.app" }],
       "destination": "https://kuracode.wefik.world/:path",
       "permanent": true
@@ -37,7 +29,6 @@
     { "source": "/join/:code", "destination": "/app" },
     { "source": "/device", "destination": "/app" },
     { "source": "/auth/callback", "destination": "/app" },
-    { "source": "/moved", "destination": "/app" },
     { "source": "/sitemap.xml", "destination": "/sitemap-0.xml" },
     { "source": "/api/:path*", "destination": "https://kuracode-api.vercel.app/api/:path*" },
     {

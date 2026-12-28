@@ -8,7 +8,7 @@
 const FILES = __FILES__;
 const CACHE = "kuracode-__VERSION__";
 const SHELL = "/app";
-const APP = /^\/(app|s|join|device|auth|moved)(\/|$)/;
+const APP = /^\/(app|s|join|device|auth)(\/|$)/;
 const SLOW = 4000;
 
 self.addEventListener("install", (event) => {

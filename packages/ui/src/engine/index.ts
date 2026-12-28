@@ -20,7 +20,6 @@ import {
   type Person, type StoredSnippet, type StoredWorkspace, type SyncPosition,
 } from "./records.ts";
 
-export { receive } from "./carry.ts";
 export { memoryKv, withLock, type KeyValue } from "./kv.ts";
 export { fromLegacy, upgrade, type LegacyLibrary, type Person } from "./records.ts";
 

@@ -1,4 +1,4 @@
-appId: me.genioussonu.kuracode.desktop
+appId: world.wefik.kuracode.desktop
 productName: KuraCode
 copyright: Copyright © 2026 KuraCode
 
@@ -57,11 +57,7 @@ linux:
   synopsis: Offline-first code snippet manager and workspace companion
   description: Capture code from any page, format cleanly, search instantly across 50k+ snippets, and sync securely across devices.
 
-deb:
-  afterInstall: build/after-install.sh
-  afterRemove: build/after-remove.sh
-
 publish:
   provider: generic
-  url: https://updates.genioussonu.me
+  url: https://kuracode.wefik.world/downloads/desktop
   channel: stable

@@ -341,15 +341,12 @@
     "status": "TESTED",
     "source": [
       "packages/ui/src/engine/records.ts",
-      "packages/extension/src/shared/store.ts",
-      "packages/web/src/host/idb.ts"
+      "packages/extension/src/shared/store.ts"
     ],
     "tests": [
       "packages/ui/test/engine.test.ts",
       "packages/extension/test/store.test.ts",
-      "packages/web/test/old-library.test.ts",
-      "packages/extension/e2e/upgrade.spec.ts",
-      "packages/extension/e2e/live.spec.ts"
+      "packages/extension/e2e/upgrade.spec.ts"
     ],
     "note": ""
   },

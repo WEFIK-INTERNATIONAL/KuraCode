@@ -4,10 +4,10 @@ Two projects in the team `kuracodeofficial-3716` build from this repository. A p
 
 | Project | Root directory | Addresses |
 | :--- | :--- | :--- |
-| `kuracode-web` | `packages/web` | `kuracode.wefik.world`. Before 0.11: `app.genioussonu.me`, `kuracode-web.vercel.app` |
-| `kuracode-api` | `packages/api` | `api-kuracode.wefik.world`, `kuracode-api.vercel.app`. Up to 0.10: `api.genioussonu.me` |
+| `kuracode-web` | `packages/web` | `kuracode.wefik.world`. `kuracode-web.vercel.app` leads there |
+| `kuracode-api` | `packages/api` | `api-kuracode.wefik.world`, `kuracode-api.vercel.app` |
 
-`kuracode-web` is the whole site. Its root is the folder of the web app because the project was made for that. `packages/web/vercel.json` builds `packages/home`, which takes the web app in, and is the map of every address, including what the old ones show.
+`kuracode-web` is the whole site. Its root is the folder of the web app because the project was made for that. `packages/web/vercel.json` builds `packages/home`, which takes the web app in, and is the map of every address.
 
 Build commands, redirects and headers are in the `vercel.json` of each package, and the Node version is in `engines` of its `package.json`, so nothing of this has to be set in Vercel. *Include files outside the root directory* has to be on for both, because the packages share code.
 

@@ -22,11 +22,11 @@ function offline(): Plugin {
   };
 }
 
-/** The app's other addresses (/s, /join, /device, /auth/callback, /moved), as vercel.json serves them. */
+/** The app's other addresses (/s, /join, /device, /auth/callback), as vercel.json serves them. */
 function addresses(): Plugin {
   const use = (middlewares: Connect.Server) =>
     void middlewares.use((req, _res, next) => {
-      if (/^\/(s|join|device|auth|moved)([/?]|$)/.test(req.url ?? "")) req.url = "/app/";
+      if (/^\/(s|join|device|auth)([/?]|$)/.test(req.url ?? "")) req.url = "/app/";
       next();
     });
   return { name: "kuracode-addresses", configureServer: (server) => use(server.middlewares), configurePreviewServer: (server) => use(server.middlewares) };

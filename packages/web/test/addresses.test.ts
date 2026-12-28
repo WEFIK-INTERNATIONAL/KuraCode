@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,7 @@ const config = JSON.parse(read("packages/web/vercel.json"));
 describe("the app's place on the site", () => {
   it("is known at every address the app has", () => {
     const app = config.rewrites.filter((r: { destination: string }) => r.destination === "/app").map((r: { source: string }) => r.source);
-    expect(app.sort()).toEqual(["/auth/callback", "/device", "/join/:code", "/moved", "/s", "/s/:id"]);
+    expect(app.sort()).toEqual(["/auth/callback", "/device", "/join/:code", "/s", "/s/:id"]);
     for (const part of ['"/app"', '"/auth/callback"', '"/device"', 'first === "join"', 'first === "s"']) expect(read("packages/web/src/App.tsx")).toContain(part);
   });
 
@@ -40,8 +40,7 @@ describe("the app's place on the site", () => {
 /** Asks a small site under this name. The answer is where it leads, or the name of the file it shows. */
 async function answers(host: string | undefined, paths: string[]): Promise<string[]> {
   const folder = mkdtempSync(`${tmpdir()}/kura-site-`);
-  mkdirSync(`${folder}/old-address`);
-  for (const file of ["index.html", "sw.js", "favicon.ico", "old-address/index.html", "old-address/main.js"]) writeFileSync(`${folder}/${file}`, file);
+  for (const file of ["index.html", "sw.js"]) writeFileSync(`${folder}/${file}`, file);
   const server = serveSite(folder, { host }).listen(0, "localhost");
   await once(server, "listening");
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
@@ -53,20 +52,14 @@ async function answers(host: string | undefined, paths: string[]): Promise<strin
   return found;
 }
 
-describe("the addresses the app had before", () => {
-  it.each(["app.genioussonu.me", "kuracode-web.vercel.app"])("%s lets people bring their library along and leads here for the rest", async (host) => {
-    expect(await answers(host, ["/", "/old-address", "/old-address/main.js", "/sw.js", "/favicon.ico"])).toEqual(["307 /old-address", "old-address/index.html", "old-address/main.js", "sw.js", "favicon.ico"]);
-    expect(await answers(host, ["/s/ABCD-EFGH-JKMN", "/device?code=ABCD-EFGH", "/auth/callback", "/docs/a/b"])).toEqual(
-      ["/s/ABCD-EFGH-JKMN", "/device?code=ABCD-EFGH", "/auth/callback", "/docs/a/b"].map((path) => `308 https://kuracode.wefik.world${path}`)
-    );
+describe("one address for everything", () => {
+  it("is where the project's own name at Vercel leads, with everything in the link", async () => {
+    const paths = ["/", "/app", "/s/ABCD-EFGH-JKMN", "/device?code=ABCD-EFGH", "/docs/a/b", "/sw.js"];
+    expect(await answers("kuracode-web.vercel.app", paths)).toEqual(paths.map((path) => `308 https://kuracode.wefik.world${path}`));
   });
 
-  it("change nothing at the new one", async () => {
-    expect(await answers(undefined, ["/", "/docs/a/b"])).toEqual(["index.html", "308 /docs"]);
-  });
-
-  it("give every page one address", async () => {
-    expect(await answers(undefined, ["/index.html?a=1", "/docs.html", "/app/", "/old-address/index.html"])).toEqual(["308 /?a=1", "308 /docs", "308 /app", "308 /old-address"]);
+  it("has one address per page", async () => {
+    expect(await answers(undefined, ["/", "/index.html?a=1", "/docs.html", "/docs/a/b", "/app/"])).toEqual(["index.html", "308 /?a=1", "308 /docs", "308 /docs", "308 /app"]);
   });
 });
 

@@ -2,20 +2,21 @@
 export const SUPPORT_EMAIL = "info@wefik.in";
 /** Everything KuraCode has: the public pages, the app, shared links and the API. */
 export const SITE_URL = "https://kuracode.wefik.world";
-/** Where the web app was until 0.11. Libraries come over from there (packages/web/old-address). */
-export const OLD_APP_URL = "https://app.genioussonu.me";
+/** A server on this machine, for development and tests. */
+export const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 /**
- * A setting on the server replaces the default. A browser has no `process`, so it always gets the default.
- * One that still names the old address is left over from before the move and doesn't count.
+ * In development and tests a setting replaces the default. Only a server on this machine counts, so that nothing
+ * left behind in the settings of the live server can send people elsewhere. A browser has no `process`, so it
+ * always gets the default.
  */
-function setting(fallback: string, ...names: string[]): string {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-  return names.map((name) => env[name]?.replace(/\/$/, "")).find((value) => value && value !== OLD_APP_URL) ?? fallback;
+function setting(fallback: string, name: string): string {
+  const value = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name]?.replace(/\/$/, "");
+  return value && LOCAL.test(value) ? value : fallback;
 }
 
 export function getAppUrls() {
-  const app = setting(SITE_URL, "APP_BASE_URL", "PUBLIC_APP_URL");
+  const app = setting(SITE_URL, "APP_BASE_URL");
   return {
     appBaseUrl: app,
     /** /api on the site is passed on to the server (packages/web/vercel.json), wherever that runs. */

@@ -37,7 +37,7 @@
    - **Grant Type:** RFC 8628 OAuth 2.0 Device Authorization Grant.
    - **Device Approval:** Initiated from extension -> user confirms 8-character user code at `https://kuracode.wefik.world/device`.
    - **Database:** Supabase PostgreSQL with strict Row-Level Security (RLS) guaranteeing tenant isolation.
-   - **API access:** Extensions call `https://kuracode.wefik.world/api` by default (passed on to the server). Extensions up to 0.10.0 call `https://api.genioussonu.me` directly.
+   - **API access:** Extensions call `https://kuracode.wefik.world/api` by default (passed on to the server). Extensions up to 0.10.0 ask an address that is gone, so they work on the device until they are updated.
 
 5. **Privacy & Security Guarantees:**
    - **Zero Background Clipboard Snooping:** No background listeners or automatic reading of the clipboard. It is read once, when the person presses *Paste*.
