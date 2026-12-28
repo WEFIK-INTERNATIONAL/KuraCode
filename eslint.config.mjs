@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/.output/**",
+      "**/.vercel/**",
       "**/.e2e/**",
       "**/node_modules/**",
       "**/.cache/**",
