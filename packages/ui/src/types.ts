@@ -130,6 +130,8 @@ export interface LibraryHost {
   /** Origin of the web app, for share and join links and help pages. */
   readonly appUrl: string;
 
+  /** Storage has been read. Until then the library looks empty. */
+  readonly ready: Promise<void>;
   getState(): LibraryState;
   subscribe(listener: () => void): () => void;
 

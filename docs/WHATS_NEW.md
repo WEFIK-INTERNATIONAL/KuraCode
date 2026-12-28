@@ -11,6 +11,8 @@ The web app runs this version already. The extension follows with its next relea
   [How to update](/download#update)
 - **A damaged entry no longer locks the library.** If your browser's storage held one broken snippet, KuraCode stayed
   an empty page. Now it opens with everything else, and with what is left of that one.
+- **Changes from your other browsers arrive in time.** The extension put off its regular sync whenever you saved
+  something. And a shared snippet you have already isn't saved a second time.
 - **Links and invitations from before 0.11** still work. Only the start of the address has changed, to
   kuracode.wefik.world. The rest is the same.
 

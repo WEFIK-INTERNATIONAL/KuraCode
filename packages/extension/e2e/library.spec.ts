@@ -228,3 +228,17 @@ test("the popup opens the side panel and stays open in a tab", async ({ open, wo
   await expect.poll(() => worker.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.SIDE_PANEL] })).length)).toBe(1);
   expect(popup.isClosed()).toBe(false);
 });
+
+test("the worker waking up doesn't put off the next sync", async ({ context, open }) => {
+  const page = await open("sidepanel.html");
+  const due = () => page.evaluate(async () => (await chrome.alarms.get("kuracode_periodic_sync"))?.scheduledTime);
+  const before = await due();
+  expect(before).toBeGreaterThan(Date.now());
+  const browser = await context.newCDPSession(page);
+  await browser.send("ServiceWorker.enable");
+  await browser.send("ServiceWorker.stopAllWorkers");
+  await page.waitForTimeout(300);
+  await page.evaluate(() => chrome.runtime.sendMessage({ kind: "kuracode:sync" })); // it starts again to answer
+  await page.waitForTimeout(300);
+  expect(await due()).toBe(before);
+});

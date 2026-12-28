@@ -107,6 +107,12 @@ describe("@kuracode/api", () => {
       expect(res.headers.get("cache-control")).toContain("no-store");
     });
 
+    it("answers HEAD like GET, without the body: monitors ask that way", async () => {
+      const res = await fetch(`${BASE}/healthz`, { method: "HEAD" });
+      expect([res.status, await res.text()]).toEqual([200, ""]);
+      expect((await fetch(`${BASE}/nothing`, { method: "HEAD" })).status).toBe(404);
+    });
+
     it("GET /readyz reports 503 when Supabase Auth is unreachable", async () => {
       process.env.SUPABASE_URL = "http://127.0.0.1:59999";
       const res = await call("/readyz");

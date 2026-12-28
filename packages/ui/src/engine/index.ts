@@ -49,11 +49,9 @@ export interface EngineOptions {
 
 export type Engine = Pick<
   LibraryHost,
-  | "getState" | "subscribe" | "addSnippets" | "updateSnippet" | "moveSnippets" | "trashSnippets" | "restoreSnippets" | "deleteForever" | "retryUpload"
+  | "ready" | "getState" | "subscribe" | "addSnippets" | "updateSnippet" | "moveSnippets" | "trashSnippets" | "restoreSnippets" | "deleteForever" | "retryUpload"
   | "createWorkspace" | "renameWorkspace" | "deleteWorkspace" | "restoreWorkspace" | "setActiveWorkspace" | "setPrefs" | "api" | "syncNow" | "signOut" | "eraseAccount"
 > & {
-  /** Storage has been read. */
-  ready: Promise<void>;
   /** Resolves once nothing of it is running any more. */
   close(): Promise<void>;
 };

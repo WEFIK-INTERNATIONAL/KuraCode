@@ -59,6 +59,7 @@ export default function Shared({ id, onNavigate }: { id?: string; onNavigate: (t
   const save = async () => {
     const host = libraryHost();
     try {
+      await host.ready;
       const hash = computeContentHash(snippet.code);
       if (!host.getState().snippets.some((s) => s.deletedAt === null && computeContentHash(s.code) === hash)) await host.addSnippets([{ ...snippet, origin: "shared_import" }]);
       onNavigate("/app");

@@ -223,6 +223,11 @@ test("links: one that carries the code, one that can be turned off", async ({ we
   }
   await stranger.getByRole("button", { name: "Save to your library" }).click();
   await expect(row(stranger, "Shared thing")).toBeVisible();
+  // Somebody who has it already doesn't get it twice.
+  await stranger.goto(await short.inputValue());
+  await stranger.getByRole("button", { name: "Save to your library" }).click();
+  await stranger.waitForURL(`${URLS.web}/app`);
+  await expect(row(stranger, "Shared thing")).toHaveCount(1);
 
   await dialog.getByText(/Your active links/).click();
   const url = await short.inputValue();

@@ -6966,7 +6966,7 @@ function applyCors(req, res, path) {
 async function handleApiRequest(req, res) {
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname.replace(/\/+$/, "") || "/";
-  const method = req.method || "GET";
+  const method = req.method === "HEAD" ? "GET" : req.method || "GET";
   const requestId = randomUUID2();
   res.setHeader("X-Request-Id", requestId);
   res.setHeader("X-KuraCode-Version", API_SERVER_VERSION);

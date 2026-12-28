@@ -309,7 +309,7 @@ function applyCors(req: IncomingMessage, res: ServerResponse, path: string): boo
 export async function handleApiRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = new URL(req.url || "/", "http://localhost");
   const path = url.pathname.replace(/\/+$/, "") || "/";
-  const method = req.method || "GET";
+  const method = req.method === "HEAD" ? "GET" : req.method || "GET"; // Node leaves the body out by itself
   const requestId = randomUUID();
   res.setHeader("X-Request-Id", requestId);
   res.setHeader("X-KuraCode-Version", API_SERVER_VERSION);

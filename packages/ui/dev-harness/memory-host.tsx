@@ -112,6 +112,7 @@ export function createMemoryHost({ surface, theme, state: mode }: HarnessOptions
 
   return {
     surface, version: "0.10.0", appUrl: "https://app.example",
+    ready: Promise.resolve(),
     getState: () => state,
     subscribe: (l) => (listeners.add(l), () => void listeners.delete(l)),
     async addSnippets(drafts) {

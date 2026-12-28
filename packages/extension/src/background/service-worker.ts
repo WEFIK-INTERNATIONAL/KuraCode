@@ -162,7 +162,8 @@ chrome.runtime.onMessage.addListener((message: WorkerMessage, sender, answer) =>
 });
 
 const ALARM = "kuracode_periodic_sync";
-chrome.alarms.create(ALARM, { periodInMinutes: 5 });
+// This file runs whenever the worker wakes up. Creating the alarm again would start its five minutes over.
+void chrome.alarms.get(ALARM).then((alarm) => void (alarm || chrome.alarms.create(ALARM, { periodInMinutes: 5 })));
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) void syncQuietly();
 });

@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One damaged entry in the browser's storage kept the whole library from opening: the page stayed empty. The engine
   now takes what is left of such an entry (`wholeSnippet`). If anything else breaks, `Safe` says that the snippets are
   still there.
+- The extension's alarm for a sync every five minutes started over whenever the background worker woke up. Who saved
+  often put it off again and again.
+- Saving a shared snippet from its link made a second copy when the library had it already: the page looked before the
+  library was read.
+- The API answers `HEAD`, the way many uptime monitors ask. It said 404.
 - An open tab reloads itself after every deployment that took away a part it needs, not only after the first.
 - An invitation says that it opens again after signing in.
 - Accessibility: the home page's heading stays for screen readers, tables have names of their own, the sort button says
