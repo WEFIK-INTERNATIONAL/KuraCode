@@ -1,6 +1,6 @@
 # KuraCode Architecture & Technical Decisions (DECISIONS.md)
 
-*Documented Date: November 2026*
+*History, written in November and December 2026.* The addresses at `genioussonu.me` in it are gone. What holds today is in [agent/DECISIONS.md](agent/DECISIONS.md): everything is at `kuracode.wefik.world` (#36 to #38).
 
 ---
 
