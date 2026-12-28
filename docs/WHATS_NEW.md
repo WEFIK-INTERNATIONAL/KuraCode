@@ -4,7 +4,7 @@ The parts of each version that you will notice.
 
 ## 0.11.1
 
-The web app runs this version already. The extension follows with its next release.
+December 28, 2026
 
 - **Please update the extension.** Versions up to 0.10 can't sync any more, because the server moved to
   kuracode.wefik.world too. Put the new version into the same folder, and your snippets stay.

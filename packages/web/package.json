@@ -1,6 +1,6 @@
 {
   "name": "@kuracode/web",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "type": "module",
   "description": "KuraCode web app: the library, shared snippets, invitations and connecting the extension. Part of the site in packages/home.",
