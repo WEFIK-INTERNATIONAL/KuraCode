@@ -30,7 +30,7 @@
 | **Pricing Model** | Core local capture and organization is free and unmetered; optional cloud tier enforces transparent quota limits. |
 | **Support Contact** | `info@wefik.in` |
 | **Publisher** | KuraCode Engineering |
-| **Current Canonical Version** | `v0.10.0` |
+| **Current Canonical Version** | the newest tag, also in `package.json` |
 
 ---
 

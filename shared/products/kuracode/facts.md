@@ -1,7 +1,7 @@
 # KuraCode Product Facts (shared/products/kuracode/facts.md)
 
 **Product:** KuraCode  
-**Current Shipped Version:** 0.10.0  
+**Current Shipped Version:** the newest tag, also in `package.json`  
 **Product Category:** Developer Snippet Workspace & Browser Extension  
 **License:** MIT (Free for personal and commercial development)  
 **Primary Surfaces:**

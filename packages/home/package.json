@@ -1,6 +1,6 @@
 {
   "name": "@kuracode/home",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "kuracode.wefik.world: the public pages (Astro, static) with the web app of packages/web under /app.",

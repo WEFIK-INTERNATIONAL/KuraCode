@@ -4,7 +4,7 @@ The parts of each version that you will notice.
 
 ## 0.11
 
-The web app runs this version already. The extension follows with its next release.
+December 28, 2026
 
 ### New
 

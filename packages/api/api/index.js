@@ -6200,7 +6200,7 @@ init_db();
 import { randomUUID } from "node:crypto";
 
 // src/version.ts
-var API_SERVER_VERSION = "0.10.0";
+var API_SERVER_VERSION = "0.11.0";
 
 // src/errors.ts
 var clean = (text2, max) => text2.replace(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi, "[email]").replace(/\b(?:kura_[a-z]+_|eyJ)[\w.-]+/g, "[token]").slice(0, max);
