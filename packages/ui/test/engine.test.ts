@@ -79,6 +79,26 @@ describe("a library on this device", () => {
     expect(e.getState().snippets.find((s) => s.id === inCode.id)?.localOnly).toBeNull();
   });
 
+  it("opens with whatever is left of a damaged entry, and without losing the others", async () => {
+    const data = new Map<string, unknown>();
+    const [whole] = await (await engine({ kv: memoryKv(data) })).addSnippets([{ code: "whole()", title: "Whole", tags: ["a"] }]);
+    const put = (id: string, damage: object) => data.set(`kura/local/s/${id}`, { ...(data.get(`kura/local/s/${whole.id}`) as object), id, ...damage });
+    put("tags", { tags: undefined });
+    put("words", { title: 5, code: null, note: {}, tags: [1, null, "ok"] });
+    put("times", { createdAt: "yesterday", updatedAt: null, deletedAt: undefined });
+    data.set("kura/local/s/nothing", null).set("kura/local/s/text", "oops").set("kura/local/w/w1", { id: "w1" });
+
+    const e = await engine({ kv: memoryKv(data) });
+    const found = Object.fromEntries(e.getState().snippets.map((s) => [s.id, s]));
+    expect(Object.keys(found).sort()).toEqual([whole.id, "tags", "times", "words"].sort());
+    expect(found.tags).toMatchObject({ title: "Whole", code: "whole()", tags: [] });
+    expect(found.words).toMatchObject({ title: "5", code: "", note: "", tags: ["ok"] });
+    expect(found.times).toMatchObject({ code: "whole()", createdAt: 0, updatedAt: 0, deletedAt: null });
+    expect(e.getState().workspaces.map((w) => w.name)).toContain("Untitled workspace");
+    await e.updateSnippet("words", { code: "echo again" });
+    expect(e.getState().snippets.find((s) => s.id === "words")).toMatchObject({ code: "echo again", dirty: true });
+  });
+
   it("says so when the browser can't save, and keeps showing what is stored", async () => {
     const kv = memoryKv();
     const e = await engine({ kv });

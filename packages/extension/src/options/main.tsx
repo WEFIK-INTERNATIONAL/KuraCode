@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Choice, Dialog, Logo, Notice } from "@kuracode/ui";
+import { Button, Choice, Dialog, Logo, Notice, Safe } from "@kuracode/ui";
 import "@kuracode/ui/styles.css";
 import "../app/app.css";
 import { browserPlatform } from "@kuracode/ui/platform";
@@ -97,4 +97,4 @@ function Erase({ count, close }: { count: number; close: () => void }) {
   );
 }
 
-createRoot(document.getElementById("app")!).render(<Options />);
+createRoot(document.getElementById("app")!).render(<Safe><Options /></Safe>);

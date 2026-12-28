@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { Component, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { SUPPORT_EMAIL } from "@kuracode/config/urls";
 import { Icon, type IconName } from "./icons.tsx";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: IconName; variant?: "primary" | "plain" | "danger" | "ghost" };
@@ -10,6 +11,22 @@ export function Button({ icon, variant = "plain", className = "", children, ...r
       {children}
     </button>
   );
+}
+
+/** Around every page of ours. When something in it breaks, React leaves nothing behind, and an empty page looks like an empty library. */
+export class Safe extends Component<{ children: ReactNode }, { broken: boolean }> {
+  override state = { broken: false };
+  static getDerivedStateFromError = () => ({ broken: true });
+  override render() {
+    if (!this.state.broken) return this.props.children;
+    return (
+      <main className="kura k-safe">
+        <h1>KuraCode can't show this right now</h1>
+        <p>Your snippets are still stored in this browser. Load the page again. If that doesn't help, write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>, and don't clear your browser's data until then.</p>
+        <Button variant="primary" onClick={() => location.reload()}>Load again</Button>
+      </main>
+    );
+  }
 }
 
 /** Icon-only, so the label is required: it is the accessible name and the tooltip. */

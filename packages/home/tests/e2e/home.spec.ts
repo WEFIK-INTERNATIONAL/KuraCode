@@ -244,6 +244,16 @@ test("the app next door installs for offline use, and pages say so when there is
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Free and Pro/);
 });
 
+test("when something in the app breaks, it says that the snippets are safe", async ({ page }) => {
+  await page.addInitScript(() => void (Number.prototype.toLocaleString = () => { throw new Error("broken on purpose"); }));
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "KuraCode can't show this right now" })).toBeVisible();
+  await expect(page.getByText("Your snippets are still stored in this browser.")).toBeVisible();
+  expect(await barriers(page)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("broken.png") });
+  await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Load again" }).click()]);
+});
+
 test("the worker of the app that was at this address before 0.11 goes away, with its copy", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(async () => {

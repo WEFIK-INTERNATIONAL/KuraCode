@@ -1,6 +1,6 @@
 /** The popup, the side panel and the full-page library: one page, sized by where it opens. */
 import { createRoot } from "react-dom/client";
-import { LibraryApp, type InitialAction, type LibraryHost } from "@kuracode/ui";
+import { LibraryApp, Safe, type InitialAction, type LibraryHost } from "@kuracode/ui";
 import "@kuracode/ui/styles.css";
 import "./app.css";
 import { browserPlatform } from "@kuracode/ui/platform";
@@ -42,4 +42,4 @@ addEventListener("pagehide", () => {
 
 const open = new URLSearchParams(location.hash.slice(1)).get("open");
 const action: InitialAction | undefined = open ? { kind: "open", snippetId: open } : undefined;
-createRoot(document.getElementById("app")!).render(<LibraryApp host={host} initialAction={action} />);
+createRoot(document.getElementById("app")!).render(<Safe><LibraryApp host={host} initialAction={action} /></Safe>);

@@ -146,6 +146,36 @@ const time = (v: unknown): number => {
 const rows = (v: unknown): any[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object" && typeof x.id === "string" && x.id) : []);
 const looksPersonal = (id: unknown): boolean => typeof id !== "string" || id === "" || /^ws[_-]personal/.test(id);
 
+/**
+ * Entries are stored whole. Should one not be, after a crash of the browser or through some other tool, then what is
+ * there counts and the rest is empty. Without this, a single one would keep the whole library from opening.
+ */
+const WORDS = ["workspaceId", "title", "code", "language", "note", "domain", "sourceUrl", "pageTitle", "heading", "licenseHint"] as const;
+const isTime = (v: unknown): boolean => typeof v === "number" && Number.isFinite(v);
+const word = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
+
+export function wholeSnippet(id: string, value: unknown): StoredSnippet | null {
+  if (!value || typeof value !== "object") return null;
+  const s = value as StoredSnippet;
+  if (WORDS.every((k) => typeof s[k] === "string") && Array.isArray(s.tags) && s.tags.every((t) => typeof t === "string") && isTime(s.createdAt) && isTime(s.updatedAt) && (s.deletedAt === null || isTime(s.deletedAt))) return s;
+  const words = Object.fromEntries(WORDS.map((k) => [k, word(s[k])])) as Pick<StoredSnippet, (typeof WORDS)[number]>;
+  return {
+    ...s, ...words, id, title: words.title || guessTitle(words.code, "plaintext"), language: normalizeLanguage(words.language || "plaintext"),
+    tags: Array.isArray(s.tags) ? s.tags.filter((t) => typeof t === "string") : [], pinned: Boolean(s.pinned), origin: originOf(s.origin),
+    createdAt: time(s.createdAt), updatedAt: time(s.updatedAt), deletedAt: s.deletedAt ? time(s.deletedAt) || Date.now() : null, localOnly: s.localOnly ?? null, dirty: Boolean(s.dirty),
+  };
+}
+
+export function wholeWorkspace(id: string, value: unknown): StoredWorkspace | null {
+  if (!value || typeof value !== "object") return null;
+  const w = value as StoredWorkspace;
+  if (typeof w.name === "string" && isTime(w.createdAt) && isTime(w.updatedAt) && (w.deletedAt === null || isTime(w.deletedAt))) return w;
+  return {
+    ...w, id, name: word(w.name) || "Untitled workspace", isPersonal: Boolean(w.isPersonal), role: w.role ?? "owner", shared: Boolean(w.shared), memberCount: w.memberCount ?? 1,
+    createdAt: time(w.createdAt), updatedAt: time(w.updatedAt), deletedAt: w.deletedAt ? time(w.deletedAt) || Date.now() : null, dirty: Boolean(w.dirty),
+  };
+}
+
 /** The records of an older web app or extension library, ready to store. */
 export function fromLegacy(old: LegacyLibrary): Record<string, unknown> {
   const who = old.owner?.id ?? LOCAL;

@@ -16,7 +16,7 @@ import { ApiError, apiFetch, newSyncState, syncOnce, type PulledChanges, type Re
 import type { LibraryHost, LibraryState, LiveStatus, Prefs, SnippetDraft } from "../types.ts";
 import { withLock, type KeyValue } from "./kv.ts";
 import {
-  DEFAULT_PREFS, LOCAL, edited, fromDraft, fromWire, newId, personalIdOf, personalWorkspace, toWire, workspaceFromWire, workspaceToWire,
+  DEFAULT_PREFS, LOCAL, edited, fromDraft, fromWire, newId, personalIdOf, personalWorkspace, toWire, wholeSnippet, wholeWorkspace, workspaceFromWire, workspaceToWire,
   type Person, type StoredSnippet, type StoredWorkspace, type SyncPosition,
 } from "./records.ts";
 
@@ -175,7 +175,8 @@ export function createEngine({ kv, auth, apiBase, live, migrate, storageError }:
     else if (kind === "t") tombstones.set(id, value);
     else if (kind === "s" || kind === "w") {
       const map: Map<string, unknown> = kind === "s" ? snippets : workspaces;
-      if (value !== undefined) map.set(id, value);
+      const row = kind === "s" ? wholeSnippet(id, value) : wholeWorkspace(id, value);
+      if (row) map.set(id, row);
       else if (id === personalId()) workspaces.set(id, personalWorkspace(who())); // there always is one
       else if (!map.delete(id)) return;
       lists = null;

@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The diagnosis scripts for that domain (`scripts/reproduce-*`), and the package source the unreleased desktop app
   would have added there.
 
+### Fixed
+
+- One damaged entry in the browser's storage kept the whole library from opening: the page stayed empty. The engine
+  now takes what is left of such an entry (`wholeSnippet`). If anything else breaks, `Safe` says that the snippets are
+  still there.
+- An open tab reloads itself after every deployment that took away a part it needs, not only after the first.
+- An invitation says that it opens again after signing in.
+- Accessibility: the home page's heading stays for screen readers, tables have names of their own, the sort button says
+  what it shows, and the steps on the home page can be read while they wait.
+
 ### Changed
 
 - `kuracode-web.vercel.app` leads to the site.
