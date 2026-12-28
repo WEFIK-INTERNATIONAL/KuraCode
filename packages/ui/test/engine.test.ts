@@ -86,7 +86,7 @@ describe("a library on this device", () => {
     put("tags", { tags: undefined });
     put("words", { title: 5, code: null, note: {}, tags: [1, null, "ok"] });
     put("times", { createdAt: "yesterday", updatedAt: null, deletedAt: undefined });
-    data.set("kura/local/s/nothing", null).set("kura/local/s/text", "oops").set("kura/local/w/w1", { id: "w1" });
+    data.set("kura/local/s/nothing", null).set("kura/local/s/text", "oops").set("kura/local/w/w1", { id: "w1" }).set("kura/owner", {}).set("kura/prefs", "x");
 
     const e = await engine({ kv: memoryKv(data) });
     const found = Object.fromEntries(e.getState().snippets.map((s) => [s.id, s]));

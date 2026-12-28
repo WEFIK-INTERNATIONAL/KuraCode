@@ -186,7 +186,8 @@ export function createEngine({ kv, auth, apiBase, live, migrate, storageError }:
   async function read(): Promise<Record<string, unknown>> {
     const all = await kv.all();
     library++;
-    owner = (all["kura/owner"] as Person | undefined) ?? null;
+    const person = all["kura/owner"] as Person | null | undefined;
+    owner = person && typeof person.id === "string" ? person : null; // whoever is signed in is found again (`follow`)
     snippets = new Map();
     workspaces = new Map([[personalId(), personalWorkspace(who())]]);
     tombstones = new Map();
